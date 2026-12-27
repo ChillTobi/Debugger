@@ -2,7 +2,7 @@
 
 Channel A (MPSSE): JTAG (AVR, SAM), SWD (SAM), ISP and TPI (AVR).  Channel B (UART): UPDI.
 Target side (VTG, 1.65 ... 5.5 V) over one 4-channel translator per mode (user's request 2026-12-08):
-U5 TXU0304 JTAG / ISP, U6 TXU0204 SWD, U7 TXU0204 TPI / PIC, U8 TXU0204 UPDI; reset (U9) and VTG detect
+U5 TXU0304 JTAG / ISP, U6 TXU0204 SWD, U7 TXU0204 TPI, U8 TXU0204 UPDI; reset (U9) and VTG detect
 (U16) keep a TXU0101.  Each mode chip has one OE; only one of JTAG_EN / SWD_EN / TPI_EN may be high.
 
 Drawing style (user's rule from PowerControl): the parts of a block are joined by wires, net labels only
@@ -47,8 +47,12 @@ C0805 = 'Capacitor_SMD:C_0805_2012Metric'
 FB0603 = 'Inductor_SMD:L_0603_1608Metric'
 LED0603 = 'LED_SMD:LED_0603_1608Metric'
 LED3MM = 'LED_THT:LED_D3.0mm'          # wired 3 mm LEDs (user, 2026-12-08)
-SW_SPDT_FP = 'Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q'
-SW_DPDT_FP = 'Button_Switch_THT:SW_CK_JS202011CQN_DPDT_Straight'
+# right-angle slide switches at the board's side edge (user, 2026-12-27)
+SW_SPDT_FP = 'Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q'
+SW_DPDT_FP = 'Button_Switch_THT:SW_CK_JS202011AQN_DPDT_Angled'
+IDC6 = 'Connector_IDC:IDC-Header_2x03_P2.54mm_Vertical'
+CORTEX_FP = PROJECT + ':Samtec_SHF-105-01-L-D-SM-LC_2x05_P1.27mm_Vertical'
+PTSM2_FP = 'TerminalBlock_Phoenix:TerminalBlock_Phoenix_PTSM-0,5-2-2.5-H-THR_1x02_P2.50mm_Horizontal'
 SOT236 = 'Package_TO_SOT_SMD:SOT-23-6'
 SOT235 = 'Package_TO_SOT_SMD:SOT-23-5'
 
@@ -471,7 +475,7 @@ def block_drivers():
     s.text('JTAG / ISP (AD6 = JTAG_EN):\nTCK / SCK, TDI / MOSI, TMS out; TDO / MISO in', c1 - 22.0, r1 + 28.0, size=1.0)
     s.text('SWD (AC0 = SWD_EN): SWCLK out; SWDIO out = AD1\nover 1k, in = AD2 (OpenOCD ftdi SWD wiring)',
            c2 - 22.0, r1 + 28.0, size=1.0)
-    s.text('TPI / PIC (AC1 = TPI_EN): TPICLK / PGC out;\nTPIDATA / PGD on the MISO pin: out = AD1 over 1k, in = AD2',
+    s.text('TPI (AC1 = TPI_EN): TPICLK out;\nTPIDATA on the MISO pin: out = AD1 over 1k, in = AD2',
            c1 - 22.0, r2 + 28.0, size=1.0)
     s.text('UPDI on the MISO / TDO pin; U8 on while\nRTS# is low and CS is high (U11A, U18)',
            c2 - 22.0, r2 + 28.0, size=1.0)
@@ -520,14 +524,14 @@ def block_connectors():
     s.text('7, 8 open (Atmel-ICE)', 438.0, 216.0, size=1.0)
     # AVR ISP 6-pin 2.54 mm (also TPI, PDI, UPDI: data on pin 1)
     j = place('Connector:AVR-ISP-6', 'J3', 'AVR ISP', 449.58, 248.92,
-              fp='Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical', fields='none', ref_at=(-9.0, -16.0),
+              fp=IDC6, fields='none', ref_at=(-9.0, -16.0),
               val_at=(8.0, -16.0))
     sig(j.pin('1'), 'T_TDO'); sig(j.pin('4'), 'T_TDI'); sig(j.pin('3'), 'T_TCK'); sig(j.pin('5'), 'T_RST')
     pwr('VTG', j.pin('2')); pwr('GND', j.pin('6'))
-    # Cortex debug 10-pin 1.27 mm (SAM: SWD / JTAG)
+    # Cortex debug 10-pin, 1.27 mm IDC box header (SAM: SWD / JTAG)
     j = place('Connector:Conn_ARM_JTAG_SWD_10', 'J4', 'Cortex Debug', 523.24, 193.04,
-              fp='Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD', fields='none',
-              ref_at=(-9.0, -19.0), val_at=(11.5, -19.0))
+              fp=CORTEX_FP, fields='none',
+              ref_at=(-9.0, -19.0), val_at=(11.5, -19.0), extra={'MPN': 'SHF-105-01-L-D-SM-LC'})
     sig(j.pin('4'), 'T_TCK'); sig(j.pin('2'), 'T_TMS'); sig(j.pin('6'), 'T_TDO'); sig(j.pin('8'), 'T_TDI')
     sig(j.pin('10'), 'T_RST')
     nc(j.pin('7'))
@@ -541,21 +545,7 @@ def block_connectors():
     sig(j.pin('2'), 'T_TDO', 10.16, 'left')
     W(j.pin('3'), (510.54, j.pin('3')[1]), (510.54, j.pin('3')[1] + 2.54)); pwr('GND', (510.54, j.pin('3')[1] + 2.54))
     s.text('1 VTG, 2 UPDI, 3 GND', 525.0, 258.0, size=1.0)
-    # Microchip 8-pin SIL as on PICkit 4/5, MPLAB Snap, ICD 5 (PICkit 5 user guide DS50003525, 3.3.1):
-    # 1 TVPP (PIC MCLR, SAM reset), 2 VTG, 3 GND, 4 PGD (TDO, SWO, MISO, UPDI, TPIDATA, PDI data),
-    # 5 PGC (TCK, SWCLK, SCK, TPICLK), 6 TAUX (AVR RESET, debugWIRE, PDI clock), 7 TDI / MOSI, 8 TMS / SWDIO.
-    # No VPP: pin 1 is the push-pull T_RST driver (PIC low-voltage programming only).
-    j = place('Connector_Generic:Conn_01x08', 'J9', 'Microchip 8-pin', 561.34, 271.78,
-              fp='Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical', fields='none', ref_at=(0, -11.5),
-              val_at=(0, 14.0))
-    sig(j.pin('1'), 'T_RST', 5.08, 'left')
-    W(j.pin('2'), (533.4, j.pin('2')[1])); pwr('VTG', (533.4, j.pin('2')[1]))
-    W(j.pin('3'), (528.32, j.pin('3')[1])); pwr('GND', (528.32, j.pin('3')[1]))
-    for pin, name in (('4', 'T_TDO'), ('5', 'T_TCK'), ('6', 'T_RST'), ('7', 'T_TDI'), ('8', 'T_TMS')):
-        sig(j.pin(pin), name, 5.08, 'left')
-    s.text('J9 (PICkit 4/5, Snap, ICD 5): 1 MCLR / SAM reset,\n2 VTG, 3 GND, 4 PGD / TDO / SWO / UPDI / TPIDATA,\n'
-           '5 PGC / TCK / SWCLK, 6 AVR RESET, 7 TDI / MOSI,\n8 TMS / SWDIO; PIC: low-voltage programming only',
-           505.0, 293.0, size=1.0)
+    # J9 (Microchip 8-pin) removed 2026-12-27 (user)
     # target supply (user, 2026-12-08: switches instead of JP1): SW1 C&K JS202011 DPDT, both poles in parallel
     # (0.3 A at 6 V DC), selects 5 V or 3.3 V for U17; SW3 C&K OS102011 switches U17 EN (signal only)
     j = place('Switch:SW_DPDT_x2', 'SW1', '5V / 3V3', 459.74, 302.26, fp=SW_DPDT_FP, fields='none', unit=1,
@@ -564,8 +554,10 @@ def block_connectors():
     W(j.pin('3'), (447.04, j.pin('3')[1]), (447.04, 292.1)); pwr('+3V3', (447.04, 292.1))
     j2 = place('Switch:SW_DPDT_x2', 'SW1', '5V / 3V3', 459.74, 325.12, fp=SW_DPDT_FP, fields='none', unit=2,
                ref_at=(0, -5.5), val_at=(0, 5.5), mirror='y')
-    W(j2.pin('4'), (452.12, j2.pin('4')[1]), (452.12, 317.5)); pwr('+5V', (452.12, 317.5))
-    W(j2.pin('6'), (447.04, j2.pin('6')[1]), (447.04, 317.5)); pwr('+3V3', (447.04, 317.5))
+    # the terminals run 1 2 3 / 6 5 4 around the switch: 6 is closed together with 1, 4 together with 3
+    # (fixed 2026-12-27: 4 was on +5V and 6 on +3V3, which shorted the two supplies)
+    W(j2.pin('4'), (452.12, j2.pin('4')[1]), (452.12, 317.5)); pwr('+3V3', (452.12, 317.5))
+    W(j2.pin('6'), (447.04, j2.pin('6')[1]), (447.04, 317.5)); pwr('+5V', (447.04, 317.5))
     W(j2.pin('5'), (467.36, j2.pin('5')[1]), (467.36, 312.42))
     sw3 = place('Switch:SW_SPDT', 'SW3', 'Target on / off', 436.88, 332.74, fp=SW_SPDT_FP, fields='none',
                 ref_at=(0, -9.0), val_at=(0, -6.5), mirror='y')
@@ -594,11 +586,11 @@ def block_connectors():
 
 
 # ====================================================================== notes
-NOTES_A = """Channel A, MPSSE (JTAG, SWD, ISP, TPI, PIC)
-  AD0 TCK / SCK / SWCLK / PGC   AD1 TDI / MOSI / data out
+NOTES_A = """Channel A, MPSSE (JTAG, SWD, ISP, TPI)
+  AD0 TCK / SCK / SWCLK   AD1 TDI / MOSI / data out
   AD2 TDO / MISO / data in   AD3 TMS   AD4 RESET
   AD5 RESET enable   AD6 JTAG / ISP enable   AD7 VTG ok
-  AC0 SWD enable   AC1 TPI / PIC enable  (one at a time)
+  AC0 SWD enable   AC1 TPI enable  (one at a time)
   AC2 .. AC5 free   AC6 supply fault   AC7 LED
 All drivers high-Z without VTG (1.65 ... 5.5 V)"""
 NOTES_B = """Channel B, one mode at a time
@@ -608,7 +600,7 @@ NOTES_B = """Channel B, one mode at a time
      BD4 low, BC1 RANGE (high = 1:1)
   bitbang (LA): BD1, BD5 .. BD7 in, BD4 out high
 Target nets: T_TCK, T_TDI, T_TMS (= SWDIO),
-  T_TDO (= MISO, SWO, UPDI, TPIDATA, PGD), T_RST"""
+  T_TDO (= MISO, SWO, UPDI, TPIDATA), T_RST"""
 
 
 def block_notes():
@@ -657,7 +649,7 @@ def block_adc():
     W(u.pin('1'), (208.28, 383.54), (218.44, 383.54), u.pin('17'))
     W(u.pin('15'), (210.82, 383.54)); W(u.pin('3'), (215.9, 383.54))
     pwr('GND', (213.36, 383.54))
-    # inputs from the front end (block 8: BNC, TVS, divider, range relay)
+    # inputs from the front end (block 8: J8, TVS, divider, range relay)
     W(u.pin('5'), (180.34, 363.22)); lab('AIN_P', (180.34, 363.22), 'left')
     W(u.pin('6'), (180.34, 368.3)); lab('AIN_M', (180.34, 368.3), 'left')
     # digital side
@@ -732,24 +724,25 @@ def block_logic():
 
 # ====================================================================== 8  ADC input: protection, divider, range relay
 def block_adc_input():
-    """BNC -> TVS -> 20k series (= divider top) -> AIN_P; shield -> the same on AIN_M (TI: match the source
+    """J8 (Phoenix PTSM 2.5 mm, was a BNC until 2026-12-27: pin 1 = centre, 2 = shield) -> TVS -> 20k series (= divider top) -> AIN_P; shield -> the same on AIN_M (TI: match the source
     impedance on both inputs).  Relay K1 off (default): 10k from each node to GND -> 1:3 (about +-37 V).
     20k / 10k are the user's values, set in KiCad 2026-12-06 (were 10k / 4k99).
     K1 on (RANGE high): divider open -> 1:1 (+-12.288 V)."""
     s.frame(15, 328, 87, 406, 'ADC input protection')
     yp, ym = 342.9, 363.22
-    j = place('Connector:Conn_Coaxial', 'J8', 'BNC', 22.86, yp, mirror='y',
-              fp='Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal', fields='none',
-              ref_at=(-4.0, -7.5), val_at=(-4.0, -5.0))
+    j = place('Connector:Screw_Terminal_01x02', 'J8', 'ADC IN', 17.78, yp, mirror='y', fp=PTSM2_FP, fields='none',
+              ref_at=(3.0, -6.5), val_at=(3.0, -4.0), extra={'MPN': 'PTSM 0,5/ 2-2,5-H THR'})
+    assert j.pin('1') == (22.86, yp), j.pin('1')
     W(j.pin('1'), (55.88, yp))
-    W(j.pin('2'), (22.86, ym), (55.88, ym))                        # shield = negative input
+    W(j.pin('2'), (22.86, ym), (55.88, ym))                        # pin 2 = negative input
     # user's change 2026-12-06 (made in KiCad, ported here): TVS and 10p from centre and shield to GND each,
     # no clamps at the ADC pins
     # D4 hangs down from the centre line (user's placement 2026-12-06: upwards its GND hit the frame title)
-    two('Device:D_TVS', 'D4', 'SMBJ36CA', (33.02, yp + 8.89), (33.02, yp), 'Diode_SMD:D_SMB')
+    two('Device:D_TVS', 'D4', 'SMBJ36CA', (33.02, yp + 7.62), (33.02, yp), 'Diode_SMD:D_SMB')
+    W((33.02, yp + 7.62), (33.02, yp + 8.89))
     pwr('GND', (33.02, yp + 8.89))
     cap_down('C56', '10p', (48.26, yp))
-    cap_down('C57', '10p', (22.86, ym))
+    cap_down('C57', '10p', (22.86, ym), fields='left')
     two('Device:D_TVS', 'D5', 'SMBJ36CA', (38.1, ym), (38.1, ym + 10.16), 'Diode_SMD:D_SMB', fields='left')
     pwr('GND', (38.1, ym + 10.16))
     jp = place('Connector_Generic:Conn_01x02', 'JP3', 'link', 45.72, ym + 2.54, mirror='y',
@@ -761,11 +754,12 @@ def block_adc_input():
     two('Device:R', Rn(), '20k', (55.88, ym), (66.04, ym), R0603)
     W((66.04, yp), (76.2, yp)); lab('AIN_P', (76.2, yp))
     W((66.04, ym), (76.2, ym)); lab('AIN_M', (76.2, ym))
-    s.text('D4 / D5: centre / shield to GND (SMBJ36CA)\n'
-           'C56 / C57 10p: centre / shield to GND\n'
+    s.text('J8: 1 = AIN+, 2 = AIN-\n'
+           'D4 / D5: J8 pin 1 / 2 to GND (SMBJ36CA)\n'
+           'C56 / C57 10p: J8 pin 1 / 2 to GND\n'
            '20k / 10k: 0.1 % thin film, 0603\n'
-           'JP3 fitted: shield on GND (single-ended);\n'
-           'open: differential, shield near GND', 18.0, 403.0, size=1.0)
+           'JP3 fitted: pin 2 on GND (single-ended);\n'
+           'open: differential, pin 2 near GND', 18.0, 404.0, size=1.0)
 
 
 def block_range_relay():

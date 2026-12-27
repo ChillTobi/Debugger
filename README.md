@@ -10,8 +10,7 @@ The schematic is `FtdiDebugger.kicad_sch` (KiCad 10, A2). `FtdiDebugger_schemati
 | ISP (SPI) | classic AVR | A, MPSSE | avrdude `avrftdi` |
 | TPI | ATtiny4/5/9/10/20/40 | A, MPSSE | avrdude `avrftdi` |
 | UPDI | tinyAVR 0/1/2, megaAVR 0, AVR Dx/Ex | B, UART | avrdude `serialupdi`, pymcuprog |
-| PIC ICSP, LVP only (J9) | PIC16F1, PIC18 Q/K, PIC24/dsPIC33, PIC32 with LVP on | A, MPSSE | own software (programming only, no debugging) |
-| ADC, 1 channel (BNC, ±12.3 V or ±37 V by relay) | ADS8661W, 12 bit, 1.25 MSPS | B, MPSSE | own software (SPI) |
+| ADC, 1 channel (2-pin Phoenix terminal, ±12.3 V or ±37 V by relay) | ADS8661W, 12 bit, 1.25 MSPS | B, MPSSE | own software (SPI) |
 | Logic analyzer, 4 bit | VTG or 3.3 V logic | B, async bitbang | own software / sigrok `ftdi-la` (untried) |
 
 Channel B does one of the three (UPDI, ADC, logic analyzer) at a time; the software picks the mode.
@@ -29,7 +28,7 @@ Channel B does one of the three (UPDI, ADC, logic analyzer) at a time; the softw
     |---|---|---|---|---|
     | U5 TXU0304 | JTAG, ISP | JTAG_EN (AD6) | TCK, TDI, TMS (22R each) | TDO / MISO → AD2 |
     | U6 TXU0204 | SWD | SWD_EN (AC0) | SWCLK (22R); SWDIO = AD1 over 1k | SWDIO → AD2 |
-    | U7 TXU0204 | TPI, PIC ICSP | TPI_EN (AC1) | TPICLK / PGC (22R); TPIDATA / PGD = AD1 over 1k onto the MISO pin | TPIDATA / PGD → AD2 |
+    | U7 TXU0204 | TPI | TPI_EN (AC1) | TPICLK (22R); TPIDATA = AD1 over 1k onto the MISO pin | TPIDATA → AD2 |
     | U8 TXU0204 | UPDI | UPDI_EN (logic, see below) | BD0 over 1k onto the MISO pin | → BD1 |
     | U9 TXU0101 | reset, all modes | RST_OE (AD5) | RESET (100R) | |
     | U16 TXU0101 | always on | | | VTG → VTG_OK (AD7), yellow LED |
@@ -41,19 +40,15 @@ Channel B does one of the three (UPDI, ADC, logic analyzer) at a time; the softw
   - The 1k limits the current while both sides drive: 5 mA at 5 V. SWD speed is limited by the 1k and the line capacitance (about 30 ns with 30 pF), so stay at a few MHz.
 - **Connectors** (all wired in parallel):
   - J2: AVR JTAG 10-pin, 2.54 mm (Atmel-ICE pinout)
-  - J3: AVR ISP 6-pin
-  - J4: Cortex Debug 10-pin, 1.27 mm (SAM)
+  - J3: AVR ISP 6-pin, 2.54 mm
+  - J4: Cortex Debug 10-pin, 1.27 mm (SAM), Samtec SHF-105-01-L-D-SM-LC: SMD box header with locking clips. The standard 1.27 mm ARM ribbon cables fit.
+  - J2, J3 and J4 are IDC box headers since 2026-12-27.
   - J5: UPDI 3-pin (1 VTG, 2 UPDI, 3 GND)
-  - J9: Microchip 8-pin SIL, 2.54 mm, the pinout of PICkit 4/5, MPLAB Snap and ICD 5 (PICkit 5 user guide DS50003525, section 3.3.1). Targets made for those tools plug in directly.
-    - Pins: 1 MCLR (PIC) / reset (SAM SWD), 2 VTG, 3 GND, 4 PGD / TDO / SWO / MISO / UPDI / TPIDATA, 5 PGC / TCK / SWCLK / SCK, 6 AVR RESET, 7 TDI / MOSI, 8 TMS / SWDIO.
-    - Pins 1 and 6 are both T_RST, so the right reset pin is driven whichever one the target uses.
-    - PIC programming works through the existing drivers: PGC on T_TCK, PGD out and in over U7 (like TPIDATA), MCLR from U9. It is low-voltage programming only (LVP, no VPP). Parts with LVP turned off, and older PICs that need high voltage, can't be programmed.
-    - PIC programming needs our own software; nothing ready-made drives an FT2232H for ICSP. PIC debugging is not possible, because Microchip has not published the protocol.
-    - Old PICkit 3-style targets that use pin 6 as PGM (LVP enable) would see the reset signal there. Those parts aren't supported.
-    - I took the AVR JTAG and SAM SWD pins from their own tables in the guide. The others (UPDI, ISP, TPI, PDI, debugWIRE) come from the combined table, which could only be read partly; check them against the guide before the layout.
+  - The Microchip 8-pin header J9 was removed on 2026-12-27, and with it PIC programming. U7 stays: it also drives TPI, on J3.
 - **Target supply** (slide switches since 2026-12-08):
-  - SW1 (C&K JS202011CQN, DPDT, both poles in parallel) picks 5 V or 3.3 V for U17's input. Its rating is 0.3 A at 6 V DC, above U17's 0.24 A limit. The small OS-series slide switches are only rated 0.1 A, which is why a single 3-position switch was not used.
-  - SW3 (C&K OS102011, SPDT) switches U17's EN pin (net TGT_ON): +3V3 = target supply on, GND = off. It carries no load current. With SW3 off, the target supplies itself and VTG is only sensed.
+  - SW1 (C&K JS202011AQN, right angle, DPDT, both poles in parallel) picks 5 V or 3.3 V for U17's input. Its rating is 0.3 A at 6 V DC, above U17's 0.24 A limit. The small OS-series slide switches are only rated 0.1 A, which is why a single 3-position switch was not used.
+    - The terminals run 1 2 3 / 6 5 4 around the switch, so 1 closes together with 6, and 3 with 4. Pins 1 and 6 are on +5V, 3 and 4 on +3V3. **Before 2026-12-27 pins 4 and 6 were the wrong way round, which shorted +5V to +3V3 through the switch. Do not build an older revision.**
+  - SW3 (C&K OS102011MA1Q, right angle, SPDT) switches U17's EN pin (net TGT_ON): +3V3 = target supply on, GND = off. It carries no load current. With SW3 off, the target supplies itself and VTG is only sensed.
   - Both go through the electronic fuse U17 (TPS2553). R28 = 130k sets the limit to 0.18–0.24 A.
   - On overload it holds the current at the limit, switches off when it gets too hot, and restarts by itself.
   - It also switches off when the target pushes VTG above the selected voltage.
@@ -64,10 +59,10 @@ Channel B does one of the three (UPDI, ADC, logic analyzer) at a time; the softw
   - D3 yellow: VTG present (from U16, also read on AD7)
   - D2 red: activity (AC7)
   - D9 green RX / D10 red TX: channel B RXLED# (BC3, pin 54) and TXLED# (BC4, pin 55). The FT2232H pulses them low in UART mode (DS_FT2232H table 3.4), so they show UPDI traffic. In MPSSE and bitbang mode BC3 / BC4 are inputs with pull-ups, so the LEDs stay off.
-- **ADC input** (J8 BNC, the "ADC input protection" and "Range" blocks):
-  - BNC centre → R34 20k → AIN_P. BNC shield → R35 20k → AIN_M. The ADS8661W samples AIN_P − AIN_M, and TI asks for equal source resistance on both inputs, so the shield path gets the same 20k.
-  - The shield is not hard-wired to GND. Fit JP3 to ground it (normal single-ended use). With JP3 open the input is differential; keep the shield within a few volts of GND.
-  - D4 SMBJ36CA from the centre to GND, D5 SMBJ36CA from the shield to GND, and C56 / C57 10p from centre / shield to GND (user's change, 2026-12-06).
+- **ADC input** (J8, Phoenix Contact PTSM 0,5/ 2-2,5-H THR, 2.5 mm push-in terminal; it replaced the BNC on 2026-12-27. The "ADC input protection" and "Range" blocks):
+  - J8 pin 1 (+) → R34 20k → AIN_P. J8 pin 2 (−) → R35 20k → AIN_M. The ADS8661W samples AIN_P − AIN_M, and TI asks for equal source resistance on both inputs, so the negative input gets the same 20k.
+  - Pin 2 is not hard-wired to GND. Fit JP3 to ground it (normal single-ended use). With JP3 open the input is differential; keep pin 2 within a few volts of GND.
+  - D4 SMBJ36CA from pin 1 to GND, D5 SMBJ36CA from pin 2 to GND, and C56 / C57 10p from pin 1 / 2 to GND (user's change, 2026-12-06).
   - There are no clamps at the ADC pins any more. The ADS8661W's internal protection holds ±20 V on each pin. In the 1:3 range a 36 V input gives 12 V at the pins, and even the D4 clamp voltage stays below 20 V there. **In the 1:1 range the input must stay within ±20 V.** Above that the ADC can be damaged (SBASB35, Table 6-1).
   - Range relay K1 (Omron G6K-2F-Y, 5 V, DPDT). Off (default): its NC contacts connect R36 / R37 10k from AIN_P / AIN_M to GND → 1:3. On: divider open → 1:1.
   - The relay is driven by BCBUS1 (net RANGE, Q1 BSS138, D8 flyback, R38 10k pull-down) in MPSSE mode. R38 overrides the FTDI's 75k internal pull-up (gate about 0.4 V), so the relay stays off, in the safe 36 V range, in every other mode and before the software runs. RANGE moved from BC0 to BC1 on 2026-12-08: in UART mode (UPDI) BC0 is the TXDEN output, which would switch the relay on every transmit; BC1 has no function in UART mode.
@@ -92,7 +87,7 @@ Channel B does one of the three (UPDI, ADC, logic analyzer) at a time; the softw
   - SPI over channel B in MPSSE mode. SDO is high-Z while CS is high.
 - **Logic analyzer** (J7, 5 pins: 4 inputs + 1 GND):
   - Path: J7 → R39–R42 100R → U20 TXU0104 → R43–R46 330R → BD1, BD5, BD6, BD7.
-  - Slide switch SW2 (C&K OS102011) sets the input side of U20 (VCCA): A = VTG (target logic), C = 3.3 V.
+  - Slide switch SW2 (C&K OS102011MA1Q, right angle) sets the input side of U20 (VCCA): A = VTG (target logic), C = 3.3 V.
   - U20 OE = LA_REQ (BD4) AND NOT UPDI_EN (U19, U11B). R33 pulls LA_REQ low, so the LA outputs are off by default.
   - R43 limits the current if U20 and the FT2232H ever drive BD1 at the same time.
 - **Channel B interlock**:
@@ -104,7 +99,7 @@ Channel B does one of the three (UPDI, ADC, logic analyzer) at a time; the softw
 
 | FT2232H | Net | Function |
 |---|---|---|
-| AD0 | TCK_O | TCK / SCK / SWCLK / TPICLK / PGC |
+| AD0 | TCK_O | TCK / SCK / SWCLK / TPICLK |
 | AD1 | TDI_O | TDI / MOSI (U5); SWDIO out over 1k (U6); TPIDATA / PGD out over 1k (U7) |
 | AD2 | TDO_I | TDO / MISO (U5), SWDIO in (U6) or TPIDATA / PGD in (U7): enable only one chip |
 | AD3 | TMS_O | TMS |
@@ -113,7 +108,7 @@ Channel B does one of the three (UPDI, ADC, logic analyzer) at a time; the softw
 | AD6 | JTAG_EN | U5 on: JTAG / ISP (10k pull-down) |
 | AD7 | VTG_OK | target voltage present (input) |
 | AC0 | SWD_EN | U6 on: SWD (10k pull-down) |
-| AC1 | TPI_EN | U7 on: TPI / PIC ICSP (10k pull-down) |
+| AC1 | TPI_EN | U7 on: TPI (10k pull-down) |
 | AC2 … AC5 | – | free (not connected) |
 | AC6 | VTG_FAULT | target supply fuse tripped (input, low = overload) |
 | AC7 | LED_ACT | red LED, high = on |
@@ -231,34 +226,30 @@ transport select swd
 
 ## PCB
 
-`FtdiDebugger.kicad_pcb`, 100 × 86 mm, 4 layers, all parts on the top side. Rebuilt from the schematic on 2026-12-08 (per-mode translators, single 0603 resistors, slide switches, 3 mm THT LEDs, new outline).
+`FtdiDebugger.kicad_pcb`, 100 × 86 mm, 4 layers, all parts on the top side. Placed and routed again on 2026-12-27.
 - **Outline:** a 100 × 86 mm rectangle with a concave quarter circle R10 cut out of every corner (centred on the corner).
-- **Mounting:** 4 × M3 (H1–H4), plated, with 2 mm copper clearance around each hole. Back holes at x 15, front holes at x 80, so they are 20 mm from the front edge; all at y 4.5 / 81.5.
+- **Mounting:** 4 × M3 (H1–H4), plated, with 2 mm copper clearance around each hole. Back holes at x 15, front holes at x 75 (25 mm from the front edge, so the line of headers can run past them); all at y 4.5 / 81.5.
 - **Layers:** F.Cu signals. In1.Cu is a solid ground plane. In2.Cu and B.Cu carry signals and supplies. Free copper on F, In2 and B is filled with ground.
-- **Back edge (x = 0):**
-  - USB-C J1 in the middle (y 43), mouth flush with the edge. The USBLC6 and the FT2232HL sit right behind it.
-  - D1 (green, +3V3) and D2 (red, activity) above the USB-C, at the edge.
-  - D3 (yellow, VTG), D9 (RX) and D10 (TX) below the USB-C, at the edge. They were moved there from the middle because their THT pads blocked the FT2232HL's fan-out.
-  - The LP38690 is below the LEDs.
-- **Front edge (x = 100), top to bottom:**
-  - BNC J8 at y 21.5, moved towards the middle. The body front is on the edge; the nut and barrel stick out.
-  - LA header J7, the only right-angle header (KiCad `PinHeader_1x05_P2.54mm_Horizontal`). The plastic body sits on the edge and the pins stick out about 6 mm.
-  - Outer column: J9 Microchip and J5 UPDI, both upright.
-  - Inner column: J2 AVR JTAG, J3 ISP and J4 Cortex, all upright.
-- **Middle:**
-  - The ADC, reference and range relay are at the top.
-  - The four TSSOP-14 translators U5–U8 (TXU0304 / TXU0204) are in a 2 × 2 grid. U9, U16 and the LA translator U20 sit next to them.
-- **Switches (placed by the placer, not at an edge):** SW1 5V / 3V3 at about (56, 73), SW3 target supply on / off at about (66, 78), SW2 LA VTG / 3V3 at about (73, 39). Move them in KiCad if the housing needs them at an edge.
-- **Rules:** clearance 0.15 mm (the FT2232HL has 0.5 mm pitch). Tracks 0.2 mm for signals, 0.3 mm for +3V3 / +1V8 / GND, 0.4 mm for +5V / VBUS / VTG / +5VA. Vias 0.6 / 0.3 mm.
-- **Ground vias:** most ground pads have a short track and a via into the In1 plane. The ADC's thermal pad has 4 vias in the pad.
-- **How it was routed:**
-  - Freerouting 2.1 (`tools/gen_pcb.py`, 12 min), then a second 5 min Freerouting run (scratch script) on the 4 connections left open.
-  - J1's two shield pads have a solid zone connection. With thermal spokes, one of them only reached an isolated F.Cu island. The pads are plated through and on the In1 plane either way.
-  - Running `tools/gen_pcb.py` again does not give this exact board.
-  - DRC: 0 errors, 0 unconnected, schematic parity clean. Only silkscreen warnings remain (reference texts overlapping); tidy them in KiCad if you want them readable.
+- **Back edge (x = 0):** USB-C J1 in the middle (y 43), mouth flush with the edge. LEDs at the edge: D1 (+3V3) and D2 (activity) above it, D3 (VTG), D9 (RX) and D10 (TX) below it.
+- **Front edge (x = 100):**
+  - ADC terminal J8 at y 21. The wire side is flush with the edge. + is the lower pin (y 22.25), − the upper one; both are marked.
+  - LA header J7 at y 46, the only right-angle pin header. The bodies of J8 and J7 are about 14 mm apart. J7's pins stick out about 6 mm.
+- **Target headers:** upright, in one line at x 84, about 7 mm apart. From top to bottom: J5 UPDI, J4 Cortex, J3 ISP, J2 JTAG. No small parts sit in this line, so the plugs have room.
+- **Bottom side edge (y = 86):** the right-angle slide switches, from left to right:
+  - SW1, target supply: left 5 V, right 3.3 V
+  - SW3, target supply: left on, right off
+  - SW2, logic analyzer level: left VTG, right 3.3 V
+  - These sides assume the lever closes the contact on its own side. C&K's data sheet could not be downloaded, so check it with a meter.
+  - The SW3 and SW2 levers stand 4 mm past the edge, SW1's only about 1.25 mm: its lever is shorter, and its rear pins need room to the edge.
+- **Rules** (general design rules, also in `FtdiDebugger.kicad_dru`):
+  - Spacing 0.2 mm, signals 0.2 mm, copper 0.2 mm from the outline, vias 0.6 / 0.3 mm. GND vias connect fully, GND pads through thermal spokes.
+  - Supplies are up to 1 mm wide. They get narrower at small pads and where neighbours leave no room (0.2 mm at the FT2232HL's pins).
+- **3D models:** the ones for J4 and J8 (`FtdiDebugger.3dshapes`) are simple bodies built from the data sheet dimensions. KiCad has none for these parts. J4's footprint is in `FtdiDebugger.pretty`, from Samtec's land pattern.
+- **How it was routed:** `tools/gen_pcb.py`: Freerouting 2.1, then the supplies are widened and the ground filled. Running it again does not give this exact board.
+- **DRC:** 0 errors, 0 unconnected, schematic parity clean. Only silkscreen warnings remain (texts close to each other or to the edge).
 - **Not checked:**
-  - The USB pair is routed as two ordinary tracks, with no 90 Ω impedance control. It is short (J1 → U2 → U1, about 13 mm). Its lengths were not measured again after the reroute.
-  - Freerouting leaves some tracks at 45° from pads.
+  - The USB pair is routed as two ordinary tracks, with no 90 Ω impedance control. U2 to U1 is about 14 mm per line with 2 vias each.
+  - About a third of the tracks leave their pad at 45° instead of straight.
 - `FtdiDebugger.kicad_pcb.bak-before-outline`, `FtdiDebugger.kicad_pro.bak-before-outline`: the board (eleven TXU0101, square corners) and project file before 2026-12-08.
 - `FtdiDebugger.kicad_sch.bak-before-quad`, `FtdiDebugger.kicad_sym.bak-before-quad`: schematic and symbols with the eleven TXU0101.
 - `FtdiDebugger.kicad_pcb.bak-before-angled`: an older board with straight headers.
@@ -266,6 +257,8 @@ transport select swd
 
 ## Files
 
+- `tools/gen_pcb.py`: places and routes the board (KiCad's Python, Freerouting).
+- `FtdiDebugger.pretty`, `FtdiDebugger.3dshapes`, `fp-lib-table`: footprint of J4, 3D bodies of J4 and J8.
 - `tools/gen_library.py`: writes `FtdiDebugger.kicad_sym` (TXU0101, TXU0104 / TXU0204 / TXU0304, TPS2553, ADS8661W and the VTG / +5VA power symbols).
 - `tools/gen_schematic.py`: writes the schematic. The core `tools/sch_core.py` and `tools/sexpr.py` are copied from PowerControl.
 - Running the generators overwrites the KiCad files, so edits made in KiCad are lost.

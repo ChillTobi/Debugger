@@ -1,13 +1,14 @@
 """Builds FtdiDebugger.kicad_pcb from the schematic: placement, Freerouting, ground fills, silk screen.
 
 Run with KiCad's Python (pcbnew + numpy):
-    "C:\\Program Files\\KiCad\\10.0\\bin\\python.exe" tools/gen_pcb.py [--place-only] [--passes N]
+    "C:\\Program Files\\KiCad\\10.0\\bin\\python.exe" tools/gen_pcb.py [--place-only] [--minutes N]
+    ... gen_pcb.py --finish routed.kicad_pcb     only the last step: widen the supplies, fill the ground, rule file
 Environment:
     PCB_OUT          write the board there instead of FtdiDebugger.kicad_pcb (experiments)
     FREEROUTING_JAR  freerouting-2.1.0.jar        JAVA  java.exe (21 or newer)
 
 Board coordinates in mm from the top left corner (x to the right, y down).
-Left edge:  USB-C (the input).  Right edge: target connectors, logic analyzer header, BNC (the outputs).
+Left edge:  USB-C (the input).  Right edge: target connectors, logic analyzer header, ADC terminal; bottom edge: slide switches.
 4 layers: F.Cu signals, In1.Cu ground plane, In2.Cu and B.Cu signals / supplies; free copper is ground.
 All parts on the top side.  Connectors, ICs and the driver grid are placed by hand (PLACE), the small parts
 next to the pins they belong to (Placer, HINT).
@@ -33,12 +34,13 @@ W, H = 100.0, 86.0                       # user: at most 100 x 100 mm
 OX, OY = 50.0, 50.0                      # position of the board on the sheet
 CORNER_R = 10.0                          # user, 2026-12-08: a quarter circle R10 cut out of every corner
 # user, 2026-12-08: the front (target side, x = W) holes at least 20 mm from the front edge;
-# the back holes just past the corner cut-outs
-HOLES = {'H1': (15.0, 4.5), 'H2': (W - 20.0, 4.5), 'H3': (15.0, H - 4.5), 'H4': (W - 20.0, H - 4.5)}
+# the back holes just past the corner cut-outs.  25 mm since 2026-12-27: the line of target headers runs past them
+HOLES = {'H1': (15.0, 4.5), 'H2': (W - 25.0, 4.5), 'H3': (15.0, H - 4.5), 'H4': (W - 25.0, H - 4.5)}
 CORNERS = ((0.0, 0.0), (W, 0.0), (W, H), (0.0, H))
 HOLE_FP = 'MountingHole:MountingHole_3.2mm_M3_Pad'
 HOLE_KEEP = 3.6                          # copper of other nets: 2 mm from the edge of the 3.2 mm hole
-EDGE_CLEARANCE = 0.4
+EDGE_CLEARANCE = 0.4                     # parts and vias; copper fills go to 0.2 mm (user's general rules)
+COPPER_EDGE = 0.2
 
 # ref: (x, y, rotation)   rotation in degrees counter-clockwise, as in KiCad
 PLACE = {
@@ -54,20 +56,20 @@ PLACE = {
     'Y1': (13.0, 28.0, 0),
     'U4': (21.0, 23.0, 90),              # 93LC56B next to pins 61 ... 63
     'U3': (12.0, 62.0, 0),               # LP38690 (TO-252)
-    # right edge, outer column: LA header, Microchip 8-pin, UPDI; inner column: AVR JTAG, ISP, Cortex
-    'J8': (W - 12.75, 21.5, 270),        # BNC: front of the body on the edge, nut and barrel outside; moved
-                                         # towards the middle (user, 2026-12-08)
-    'J7': (W - 4.04, 32.2, 0),          # angled LA header: plastic body flush with the edge, pins outside
-    'J9': (97.0, 46.3, 0),              # upright headers (user, 2026-12-08: only the LA header is angled)
-    'J5': (97.0, 67.9, 0),
-    'J2': (84.5, 43.7, 0),
-    'J3': (84.5, 61.7, 0),
-    'J4': (87.0, 72.8, 0),
+    # front edge: ADC terminal (replaces the BNC, user 2026-12-27): wire side flush with the edge (2.8 mm in front of
+    # the pins); LA header 14 mm away from it, plastic body flush with the edge, pins outside
+    'J8': (W - 2.8, 22.25, 90),
+    'J7': (W - 4.04, 40.9, 0),
+    # target headers, upright, in one line (axis x = 84), about 7 mm between them, pin 1 top left (user 2026-12-27)
+    'J5': (84.0, 4.8, 0), 'J4': (84.0, 25.0, 0), 'J3': (82.73, 44.1, 0), 'J2': (82.73, 67.2, 0),
+    # right-angle slide switches at the bottom side edge, lever outside (user 2026-12-27): SW2, SW3 flush with the
+    # edge, SW1 0.75 mm behind it (its second pin row lies 0.35 mm behind its front)
+    'SW1': (34.5, H - 4.4, 0), 'SW3': (48.5, H - 2.2, 0), 'SW2': (63.0, H - 2.2, 0),
     # ADC (AIN towards the front end on the right, SPI towards the FT2232H on the left)
     'U21': (50.0, 13.0, 180),
-    'K1': (70.0, 13.0, 0),
+    'K1': (67.0, 14.5, 0),
     # logic analyzer: A side towards J7, B side towards the FT2232H
-    'U20': (86.0, 34.5, 180),
+    'U20': (72.0, 33.0, 180),
     # translators, one TSSOP-14 per mode (2026-12-08), A side (FTDI) left, B side (target) right:
     # U5 JTAG / ISP, U6 SWD, U7 TPI / PIC, U8 UPDI; U9 reset driver, U16 VTG detect (turned: A side right)
     'U5': (42.0, 46.0, 0), 'U6': (56.0, 46.0, 0), 'U9': (69.0, 46.0, 0),
@@ -87,23 +89,26 @@ HINT = {
     'C44': ('U21', '16'), 'C46': ('U21', '16'), 'C47': ('U21', '14'), 'C48': ('U21', '14'), 'FB4': ('U21', '16'),
     'C49': ('U21', '2'), 'C50': ('U21', '4'), 'C51': ('U21', '4'), 'U22': ('U21', '2'), 'C58': ('U22', '2'),
     'R30': ('U21', '7'), 'R31': ('U21', '9'), 'R32': ('U21', '11'),
-    'SW1': ('U17', '1'), 'SW3': ('U17', '3'), 'C43': ('U17', '1'), 'R28': ('U17', '5'), 'R29': ('U17', '4'),
+    'C43': ('U17', '1'), 'R28': ('U17', '5'), 'R29': ('U17', '4'),
     'R39': ('J7', '1'), 'R40': ('J7', '2'), 'R41': ('J7', '3'), 'R42': ('J7', '4'),
-    'R43': ('U20', '13'), 'R44': ('U20', '12'), 'R45': ('U20', '11'), 'R46': ('U20', '10'), 'SW2': ('U20', '1'), 'C52': ('U20', '1'), 'C53': ('U20', '14'),
+    'R43': ('U20', '13'), 'R44': ('U20', '12'), 'R45': ('U20', '11'), 'R46': ('U20', '10'), 'C52': ('U20', '1'), 'C53': ('U20', '14'),
     'U19': ('U20', '8'), 'C54': ('U19', '5'), 'R33': ('U19', '1'),
     'D4': ('J8', '1'), 'C56': ('J8', '1'), 'R34': ('J8', '1'), 'D5': ('J8', '2'), 'C57': ('J8', '2'),
     'R35': ('J8', '2'), 'JP3': ('J8', '2'),
     'R36': ('K1', '6'), 'R37': ('K1', '3'), 'D8': ('K1', '8'), 'Q1': ('K1', '8'), 'R38': ('K1', '8'),
 }
+# no small parts here: the line of target headers (room for the plugs), the texts at J8 and J7
+RESERVED = ((78.8, 0.0, 89.2, H), (90.0, 14.5, 99.6, 16.2), (93.5, 36.8, 99.6, 38.9))
 ORDER_FIRST = ('C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C4', 'C6', 'C5', 'C7',
                'FB2', 'FB3', 'C8', 'C9', 'R4', 'R5')
 
+POWER_MAX = 1.0                          # user's general rule: supplies 1 mm wide, where there is room (widen_power)
 POWER_04 = ('+5V', 'VTG', '+5VA', 'Net-(C3-Pad1)', 'Net-(SW1A-B)')          # 0.4 mm
 POWER_03 = ('+3V3', '+1V8', 'Net-(U1-VPLL)', 'Net-(U1-VPHY)', 'Net-(SW2-B)', 'GND')   # 0.3 mm
-CLEARANCE = 0.15
+CLEARANCE = 0.2                          # user's general rule (2026-12-23)
 VIA = (0.6, 0.3)
 
-SILK = {'J2': 'AVR JTAG', 'J3': 'ISP', 'J4': 'Cortex', 'J5': 'UPDI', 'J9': 'Microchip', 'J7': 'LA',
+SILK = {'J2': 'AVR JTAG', 'J3': 'ISP', 'J4': 'Cortex', 'J5': 'UPDI', 'J7': 'LA',
         'SW1': '5V | 3V3', 'SW2': 'VTG | 3V3', 'SW3': 'on | off', 'JP3': 'GND'}
 
 
@@ -166,15 +171,16 @@ def schematic_positions():
 def width_of(name):
     if name in POWER_04:
         return 0.4
-    if name in POWER_03:
-        return 0.3
-    return 0.2
+    return 0.2          # also POWER_03: 0.3 mm does not fit between the FT2232H's pins; widen_power does the rest
+
+
+PLANE_3V3 = os.environ.get('PLANE_3V3', '0') == '1'       # try In2.Cu as a +3V3 plane; signals on two layers left 12 open
 
 
 # ============================================================================ footprints
 def load_footprint(lib_id):
     lib, name = lib_id.split(':')
-    fp = pcbnew.FootprintLoad(os.path.join(KICAD_FP, lib + '.pretty'), name)
+    fp = pcbnew.FootprintLoad(os.path.join(ROOT if lib == PROJECT else KICAD_FP, lib + '.pretty'), name)
     if fp is None:
         raise RuntimeError('footprint not found: ' + lib_id)
     fp.SetFPID(pcbnew.LIB_ID(lib, name))
@@ -269,7 +275,7 @@ def build_board(comps, nets):
     board.SetFileName(os.path.join(ROOT, PROJECT + '.kicad_pcb'))
     settings = board.GetDesignSettings()
     settings.SetCopperLayerCount(4)
-    settings.m_CopperEdgeClearance = mm(EDGE_CLEARANCE)
+    settings.m_CopperEdgeClearance = mm(COPPER_EDGE)
     settings.m_MinClearance = mm(CLEARANCE)
     settings.m_TrackMinWidth = mm(0.2)
     settings.m_ViasMinSize = mm(VIA[0])
@@ -346,6 +352,9 @@ def place(board, footprints, nets, pad_net, part_nets):
     usb = [to_board(p.GetPosition()) for p in footprints['J1'].Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
     ux = max(x for x, y in usb)
     placer.mark((ux, min(y for x, y in usb) - 0.5, ux + 1.6, max(y for x, y in usb) + 0.5))
+
+    for rect in RESERVED:
+        placer.mark(rect)
 
     spos = schematic_positions()
     placed = set(PLACE)
@@ -542,10 +551,11 @@ def add_outline_and_zones(board, net_items, layers):
         poly.NewOutline()
         for x, y in outline_points():
             poly.Append(mm(x + OX), mm(y + OY))
-        z.SetNet(net_items['GND'])
-        z.SetZoneName('GND ' + board.GetLayerName(layer))
+        name = '+3V3' if layer == pcbnew.In2_Cu else 'GND'
+        z.SetNet(net_items[name])
+        z.SetZoneName(name + ' ' + board.GetLayerName(layer))
         z.SetAssignedPriority(priority)
-        z.SetLocalClearance(mm(0.25))
+        z.SetLocalClearance(mm(CLEARANCE))
         z.SetMinThickness(mm(0.2))
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
         z.SetThermalReliefGap(mm(0.3)); z.SetThermalReliefSpokeWidth(mm(0.4))
@@ -583,13 +593,20 @@ def text(board, string, x, y, size=1.0, angle=0):
 def silk(board, footprints):
     for ref, label in SILK.items():
         x0, y0, x1, y1 = courtyard(footprints[ref])
-        if ref in ('J7', 'J9', 'J5'):
-            text(board, label, x0 - 0.9, (y0 + y1) / 2, 0.9, 90)
-        else:
-            text(board, label, (x0 + x1) / 2, y0 - 0.8, 0.9)
-    text(board, 'FtdiDebugger  2026-12-08', 45.0, H - 2.0, 1.2)
+        if ref == 'J7':
+            text(board, label, 96.0, 38.0, 1.0)
+            footprints[ref].Reference().SetVisible(False)
+        elif ref == 'J5':
+            text(board, label, (x0 + x1) / 2, y1 + 0.9, 0.9)
+            footprints[ref].Reference().SetPosition(pt(x0 - 1.4, (y0 + y1) / 2))
+        else:                                   # above the reference
+            up = footprints[ref].Reference().GetBoundingBox()
+            text(board, label, (x0 + x1) / 2, min(y0, pcbnew.ToMM(up.GetTop()) - OY) - 0.7, 0.9)
+    text(board, 'FtdiDebugger  2026-12-27', 38.0, 2.0, 1.2)
     text(board, 'USB', 1.8, 52.0, 1.0, 90)
-    text(board, 'ADC  +-12 / +-37 V', 83.0, 26.0, 0.9)
+    text(board, 'ADC 12 / 37 V', 94.5, 15.3, 0.9)
+    text(board, '+', 88.6 + 0.6, 22.25, 1.0)
+    text(board, '-', 88.6 + 0.6, 19.75, 1.0)
 
 
 # ============================================================================ Freerouting
@@ -608,6 +625,8 @@ def block_end(s, start):
 def adapt_dsn(src, dst, nets):
     s = open(src, encoding='utf-8').read()
     s = re.sub(r'(\(layer In1\.Cu\s+\(type )signal\)', lambda m: m.group(1) + 'power)', s)
+    if PLANE_3V3:
+        s = re.sub(r'(\(layer In2\.Cu\s+\(type )signal\)', lambda m: m.group(1) + 'power)', s)
     s = s.replace('(via "Via[0-3]_600:300_um")', '(via "Via[0-3]_600:300_um")')
     while True:                                   # KiCad's classes out, ours in
         m = re.search(r'\n    \(class ', s)
@@ -621,19 +640,24 @@ def adapt_dsn(src, dst, nets):
         if name.startswith('unconnected') or len(nets[name]) < 2:
             continue
         raw = '"%s"' % name if re.search(r'[\s()"{}]', name) or name != name.strip() else name
-        layers = ('F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu') if name == 'GND' else ('F.Cu', 'In2.Cu', 'B.Cu')
+        layers = ('F.Cu', 'B.Cu') if PLANE_3V3 else ('F.Cu', 'In2.Cu', 'B.Cu')
+        if name == 'GND':
+            layers += ('In1.Cu',)
+        elif name == '+3V3' and PLANE_3V3:
+            layers += ('In2.Cu',)
         groups.setdefault((width_of(name), layers), []).append(raw)
     text_ = []
     for k, ((w, layers), members) in enumerate(sorted(groups.items())):
         text_.append('    (class c%d %s\n      (circuit\n        (use_via "Via[0-3]_600:300_um")\n'
                      '        (use_layer %s)\n      )\n      (rule\n        (width %d)\n        (clearance %d)\n'
                      '      )\n    )\n' % (k, ' '.join(members), ' '.join(layers), int(round(w * 1000)),
-                                         int(round(CLEARANCE * 1000 + 30))))
+                                         int(round(CLEARANCE * 1000)) + int(os.environ.get('ROUTE_EXTRA', '10'))))
     s = s[:c0] + ''.join(text_) + s[c0:]
     open(dst, 'w', encoding='utf-8').write(s)
 
 
-def freeroute(board, work, nets, passes):
+def freeroute(board, work, nets, minutes):
+    """One Freerouting run on what is still open; returns the number of open connections it reports."""
     if not JAR or not os.path.exists(JAR):
         sys.exit('set FREEROUTING_JAR to freerouting-2.1.0.jar')
     dsn0, dsn, ses = (os.path.join(work, n) for n in ('kicad.dsn', PROJECT + '.dsn', PROJECT + '.ses'))
@@ -642,52 +666,248 @@ def freeroute(board, work, nets, passes):
     if os.path.exists(ses):
         os.remove(ses)
     started = time.time()
-    # the pass limit only works as a setting (-mp is overridden by freerouting.json); no telemetry
-    cmd = [JAVA, '-jar', JAR, '-de', dsn, '-do', ses, '-mp', str(passes), '--gui.enabled=false',
-           '--router.max_passes=%d' % passes, '--router.job_timeout=00:12:00',
+    # only the time limit works (pass limits are overridden by freerouting.json); no telemetry
+    cmd = [JAVA, '-jar', JAR, '-de', dsn, '-do', ses, '--gui.enabled=false',
+           '--router.job_timeout=00:%02d:00' % minutes,
            '--usage_and_diagnostic_data.disable_analytics=true', '--profile.allow_telemetry=false',
            '--profile.allow_contact=false']
-    print(' '.join(cmd), flush=True)
-    subprocess.run(cmd, cwd=work, check=True)
-    print('Freerouting: %.0f s' % (time.time() - started), flush=True)
+    log = subprocess.run(cmd, cwd=work, check=True, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    open(os.path.join(work, 'freerouting.log'), 'a', encoding='utf-8').write(log.stdout + log.stderr)
+    counts = re.findall(r'\((\d+) unrouted\)', log.stdout)
+    unrouted = int(counts[-1]) if counts else 0
+    print('Freerouting: %.0f s, %d open' % (time.time() - started, unrouted), flush=True)
     if not pcbnew.ImportSpecctraSES(board, ses):
         sys.exit('session import failed')
+    return unrouted
+
+
+# ============================================================================ supplies: as wide as the room allows
+def widen_power(board):
+    """Supply tracks up to POWER_MAX: every straight track is cut into 0.5 mm steps, each step gets the largest
+    width that keeps CLEARANCE to foreign copper; on a pad not wider than the pad."""
+    names = set(POWER_04) | set(POWER_03)
+    levels = (1.0, 0.8, 0.6, 0.5, 0.4)
+    T = pcbnew.ToMM
+    obstacles = {}                                    # layer -> list of [x0, y0, x1, y1, kind, geometry, net]
+
+    def add(layer, bb, geo, net):
+        obstacles.setdefault(layer, []).append((bb, geo, net))
+
+    layers = (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+    pads = []
+    for pad in board.GetPads():
+        b = pad.GetBoundingBox()
+        box = (T(b.GetLeft()), T(b.GetTop()), T(b.GetRight()), T(b.GetBottom()))
+        hole = T(pad.GetDrillSizeX()) / 2
+        c = pad.GetPosition()
+        for layer in layers:
+            if pad.IsOnLayer(layer):
+                add(layer, box, ('box', box, 0.0), pad.GetNetname() or '(pad)')
+                pads.append((layer, box, pad.GetNetname(), min(T(pad.GetSize().x), T(pad.GetSize().y))))
+            if hole:
+                x, y = T(c.x), T(c.y)
+                add(layer, (x - hole, y - hole, x + hole, y + hole), ('seg', (x, y, x, y), hole + 0.08), '(hole)')
+    tracks = list(board.GetTracks())
+    for tr in tracks:
+        x0, y0, x1, y1 = T(tr.GetStart().x), T(tr.GetStart().y), T(tr.GetEnd().x), T(tr.GetEnd().y)
+        via = tr.Type() == pcbnew.PCB_VIA_T
+        r = T(tr.GetWidth(pcbnew.F_Cu) if via else tr.GetWidth()) / 2
+        for layer in (layers if via else (tr.GetLayer(),)):
+            add(layer, (min(x0, x1) - r, min(y0, y1) - r, max(x0, x1) + r, max(y0, y1) + r),
+                ('seg', (x0, y0, x1, y1), r), tr.GetNetname())
+    for x, y in HOLES.values():
+        for layer in layers:
+            r = HOLE_KEEP - CLEARANCE
+            add(layer, (x + OX - r, y + OY - r, x + OX + r, y + OY + r), ('seg', (x + OX, y + OY) * 2, r), '(keep-out)')
+    boxes = {k: np.array([o[0] for o in v]) for k, v in obstacles.items()}
+
+    def seg_dist(p, seg):
+        x0, y0, x1, y1 = seg
+        dx, dy = x1 - x0, y1 - y0
+        n = dx * dx + dy * dy
+        u = 0.0 if n == 0 else max(0.0, min(1.0, ((p[0] - x0) * dx + (p[1] - y0) * dy) / n))
+        return math.hypot(p[0] - x0 - u * dx, p[1] - y0 - u * dy)
+
+    def room(layer, p, net):
+        """Largest half width of a round spot at p."""
+        R = POWER_MAX / 2 + CLEARANCE + 0.02
+        bb = boxes[layer]
+        near = np.nonzero((bb[:, 0] < p[0] + R) & (bb[:, 2] > p[0] - R) & (bb[:, 1] < p[1] + R) & (bb[:, 3] > p[1] - R))[0]
+        d = R
+        for k in near:
+            _, geo, n = obstacles[layer][k]
+            if n == net:
+                continue
+            if geo[0] == 'box':
+                b = geo[1]
+                dd = math.hypot(max(b[0] - p[0], 0, p[0] - b[2]), max(b[1] - p[1], 0, p[1] - b[3]))
+            else:
+                dd = seg_dist(p, geo[1]) - geo[2]
+            d = min(d, dd)
+        bx, by = p[0] - OX, p[1] - OY
+        d = min(d, bx, W - bx, by, H - by)
+        for cx, cy in CORNERS:
+            d = min(d, math.dist((bx, by), (cx, cy)) - CORNER_R)
+        return d - CLEARANCE - 0.005
+
+    def pad_cap(layer, p, net):
+        cap = POWER_MAX
+        for l, b, n, size in pads:
+            if l == layer and n == net and b[0] - 0.05 <= p[0] <= b[2] + 0.05 and b[1] - 0.05 <= p[1] <= b[3] + 0.05:
+                cap = min(cap, size)
+        return cap
+
+    before = after = 0.0
+    wide = 0.0
+    changes = 0
+    for tr in tracks:
+        if tr.Type() != pcbnew.PCB_TRACE_T or tr.GetNetname() not in names:
+            continue
+        layer, net, w0 = tr.GetLayer(), tr.GetNetname(), T(tr.GetWidth())
+        a, b = (T(tr.GetStart().x), T(tr.GetStart().y)), (T(tr.GetEnd().x), T(tr.GetEnd().y))
+        length = math.dist(a, b)
+        n = max(1, int(math.ceil(length / 0.5)))
+        width = []
+        for k in range(n):
+            w = POWER_MAX
+            for u in (0.0, 0.25, 0.5, 0.75, 1.0):
+                f = (k + u) / n
+                p = (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)
+                w = min(w, 2 * room(layer, p, net), pad_cap(layer, p, net))
+            width.append(next((v for v in levels if v <= w + 1e-6), w0) if w > w0 else w0)
+            width[-1] = max(width[-1], w0)
+        # a wide piece shorter than 1 mm is not worth a step: take the lower neighbour
+        for _ in range(3):
+            k = 0
+            while k < n:
+                e = k
+                while e < n and width[e] == width[k]:
+                    e += 1
+                side = [width[k - 1]] if k else []
+                side += [width[e]] if e < n else []
+                if side and (e - k) * length / n < 1.0 and max(side) < width[k]:
+                    width[k:e] = [max(side)] * (e - k)
+                k = e
+        before += length * w0
+        after += sum(width) * length / n
+        wide += sum(length / n for w in width if w >= 0.99)
+        k, first, pieces = 0, True, []
+        while k < n:
+            e = k
+            while e < n and width[e] == width[k]:
+                e += 1
+            pieces.append((k / n, e / n, width[k]))
+            k = e
+        start, end = tr.GetStart(), tr.GetEnd()
+
+        def at(f):
+            return pcbnew.VECTOR2I(int(start.x + (end.x - start.x) * f), int(start.y + (end.y - start.y) * f)) if 0 < f < 1 \
+                else pcbnew.VECTOR2I(start if f == 0 else end)
+        ends = [(at(f0), at(f1), w) for f0, f1, w in pieces]
+        for p0, p1, w in ends:
+            if first:
+                item, first = tr, False
+            else:
+                item = pcbnew.PCB_TRACK(board)
+                item.SetLayer(layer); item.SetNet(tr.GetNet())
+                board.Add(item)
+            item.SetStart(p0); item.SetEnd(p1); item.SetWidth(mm(w))
+            r = w / 2
+            q = (T(p0.x), T(p0.y), T(p1.x), T(p1.y))
+            bb = (min(q[0], q[2]) - r, min(q[1], q[3]) - r, max(q[0], q[2]) + r, max(q[1], q[3]) + r)
+            obstacles[layer].append((bb, ('seg', q, r), net))
+            boxes[layer] = np.vstack([boxes[layer], bb])
+            changes += w > w0
+    print('supplies: %d pieces widened, mean width x %.2f, %.0f mm of track at 1 mm'
+          % (changes, after / before if before else 0, wide), flush=True)
+
+
+RULES = """(version 1)
+# user's general PCB rules (2026-12-23) and the JLCPCB limits
+(rule "Signal tracks 0.2 mm"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.2mm) (opt 0.2mm)))
+(rule "Spacing 0.2 mm"
+	(constraint clearance (min 0.2mm)))
+(rule "Copper to board edge 0.2 mm"
+	(constraint edge_clearance (min 0.2mm)))
+(rule "Vias 0.6 / 0.3 mm"
+	(condition "A.Type == 'Via'")
+	(constraint via_diameter (min 0.6mm) (opt 0.6mm))
+	(constraint hole_size (min 0.3mm) (opt 0.3mm) (max 0.4mm)))
+(rule "GND vias without thermal"
+	(condition "A.Type == 'Via'")
+	(constraint zone_connection solid))
+# through-hole GND pads reach the ground on four layers, so one spoke per layer is enough
+(rule "Thermal spokes"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint min_resolved_spokes 1))
+(rule "JLCPCB: pad hole to other copper"
+	(condition "A.Type == 'Pad'")
+	(constraint hole_clearance (min 0.28mm)))
+(rule "JLCPCB: pad hole to pad hole"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad'")
+	(constraint hole_to_hole (min 0.45mm)))
+"""
+
+
+def finish(board, out):
+    """Widen the supplies, ground fills on F / In2 / B, rule file next to the board."""
+    j8 = board.FindFootprintByReference('J8')              # KiCad has no 3D body for the PTSM
+    model = pcbnew.FP_3DMODEL()
+    model.m_Filename = '${KIPRJMOD}/FtdiDebugger.3dshapes/Phoenix_PTSM-0,5-2-2.5-H-THR.step'
+    j8.Models().clear(); j8.Models().push_back(model)
+    widen_power(board)
+    net = board.FindNet('GND')
+    planes = {z.GetLayer() for z in board.Zones() if not z.GetIsRuleArea()}
+    for layer in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+        if layer in planes:
+            continue
+        z = pcbnew.ZONE(board)
+        z.SetLayer(layer)
+        poly = z.Outline(); poly.NewOutline()
+        for x, y in outline_points():
+            poly.Append(mm(x + OX), mm(y + OY))
+        z.SetNet(net)
+        z.SetZoneName('GND ' + board.GetLayerName(layer))
+        z.SetAssignedPriority(0)
+        z.SetLocalClearance(mm(CLEARANCE)); z.SetMinThickness(mm(0.2))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+        z.SetThermalReliefGap(mm(0.3)); z.SetThermalReliefSpokeWidth(mm(0.4))
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        board.Add(z)
+    for tr in list(board.GetTracks()):                     # Freerouting leaves crumbs of a few micrometres (last: removing invalidates the pad list)
+        if tr.Type() == pcbnew.PCB_TRACE_T and tr.GetLength() < mm(0.01):
+            board.Remove(tr)
+    pcbnew.SaveBoard(out, board)
+    with open(os.path.splitext(out)[0] + '.kicad_dru', 'w', encoding='utf-8', newline='\n') as h:
+        h.write(RULES)
+    print('board written:', out)
 
 
 def main():
-    place_only = '--place-only' in sys.argv
-    passes = int(sys.argv[sys.argv.index('--passes') + 1]) if '--passes' in sys.argv else 60
-    out = os.environ.get('PCB_OUT') or os.path.join(ROOT, PROJECT + '.kicad_pcb')
+    out = os.path.abspath(os.environ.get('PCB_OUT') or os.path.join(ROOT, PROJECT + '.kicad_pcb'))
+    if '--finish' in sys.argv:
+        return finish(pcbnew.LoadBoard(sys.argv[sys.argv.index('--finish') + 1]), out)
+    minutes = int(sys.argv[sys.argv.index('--minutes') + 1]) if '--minutes' in sys.argv else 7
     work = os.path.join(os.path.dirname(out), 'route')
     os.makedirs(work, exist_ok=True)
     comps, nets = read_netlist()
     board, footprints, net_items, pad_net, part_nets = build_board(comps, nets)
     place(board, footprints, nets, pad_net, part_nets)
     # the In1 ground plane goes into the DSN (as Freerouting's plane), the other fills come after routing
-    add_outline_and_zones(board, net_items, [(pcbnew.In1_Cu, 1)])
+    add_outline_and_zones(board, net_items, [(pcbnew.In1_Cu, 1)] + ([(pcbnew.In2_Cu, 1)] if PLANE_3V3 else []))
     print('ground vias:', ground_vias(board, footprints, pad_net, net_items), flush=True)
     silk(board, footprints)
     with open(os.path.splitext(out)[0] + '_placement.json', 'w') as h:
         json.dump({'board': [W, H], 'place': PLACE}, h, indent=1)
-    if not place_only:
-        pcbnew.SaveBoard(os.path.join(work, 'pre.kicad_pcb'), board)
-        freeroute(board, work, nets, passes)
-        for layer, prio in ((pcbnew.F_Cu, 0), (pcbnew.In2_Cu, 0), (pcbnew.B_Cu, 0)):
-            z = pcbnew.ZONE(board)
-            z.SetLayer(layer)
-            poly = z.Outline(); poly.NewOutline()
-            for x, y in outline_points():
-                poly.Append(mm(x + OX), mm(y + OY))
-            z.SetNet(net_items['GND'])
-            z.SetZoneName('GND ' + board.GetLayerName(layer))
-            z.SetAssignedPriority(prio)
-            z.SetLocalClearance(mm(0.25)); z.SetMinThickness(mm(0.2))
-            z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
-            z.SetThermalReliefGap(mm(0.3)); z.SetThermalReliefSpokeWidth(mm(0.4))
-            z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
-            board.Add(z)
-    pcbnew.SaveBoard(out, board)
-    print('board written:', out)
+    if '--place-only' in sys.argv:
+        pcbnew.SaveBoard(out, board)
+        return print('placement written:', out)
+    if freeroute(board, work, nets, minutes):
+        freeroute(board, work, nets, max(3, minutes // 2))     # a fresh run usually closes the last connections
+    pcbnew.SaveBoard(os.path.join(work, 'routed.kicad_pcb'), board)
+    finish(board, out)
 
 
 if __name__ == '__main__':
