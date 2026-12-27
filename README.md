@@ -18,7 +18,7 @@ Channel B does one of the three (UPDI, ADC, logic analyzer) at a time; the softw
 ## Circuit
 
 - **Parts**: single 0603 resistors only, no resistor networks. Every 100n is a 0603, 100 nF 50 V ceramic (hidden symbol field `Voltage` = 50V, so it shows up in the BOM). Other ceramics are 50 V as well (title block).
-- **USB-C**: 5k1 CC pull-downs, USBLC6-2SC6 ESD protection, VBUS through a ferrite to +5V.
+- **USB-C**: 5k1 CC pull-downs, USBLC6-2SC6 ESD protection (100n C61 at its 5 V pin), VBUS through a ferrite to +5V.
 - **Power**: an LP38690DT-3.3 makes +3V3 (TO-252, 1 A, 0.45 V dropout, so it holds 3.3 V at USB's lowest voltage). The tab is GND: give it a copper area. The FT2232H's internal regulator makes +1V8 for VCORE.
 - **FT2232HL**: 12 MHz crystal and a 93LC56B EEPROM, for names and serial numbers via FT_PROG. VPHY and VPLL are fed through ferrites with 4u7 + 100n.
 - **Target side**: one 4-channel fixed-direction translator per mode (changed 2026-12-08 from eleven TXU0101). The FTDI side (VCCA) runs at 3.3 V; the target side (VCCB) runs from **VTG** (1.65 to 5.5 V).
@@ -60,11 +60,13 @@ Channel B does one of the three (UPDI, ADC, logic analyzer) at a time; the softw
   - D2 red: activity (AC7)
   - D9 green RX / D10 red TX: channel B RXLED# (BC3, pin 54) and TXLED# (BC4, pin 55). The FT2232H pulses them low in UART mode (DS_FT2232H table 3.4), so they show UPDI traffic. In MPSSE and bitbang mode BC3 / BC4 are inputs with pull-ups, so the LEDs stay off.
 - **ADC input** (J8, Phoenix Contact PTSM 0,5/ 2-2,5-H THR, 2.5 mm push-in terminal; it replaced the BNC on 2026-12-27. The "ADC input protection" and "Range" blocks):
-  - J8 pin 1 (+) → R34 20k → AIN_P. J8 pin 2 (−) → R35 20k → AIN_M. The ADS8661W samples AIN_P − AIN_M, and TI asks for equal source resistance on both inputs, so the negative input gets the same 20k.
+  - J8 pin 1 (+) → R34 20k → AIN_P. J8 pin 2 (−) → R35 20k → AIN_N. The ADS8661W samples AIN_P − AIN_N, and TI asks for equal source resistance on both inputs, so the negative input gets the same 20k.
+  - The input is a differential pair: ADC_IN_P / ADC_IN_N before the resistors, AIN_P / AIN_N after them, net class `DIFF`, drawn red.
+  - C59 / C60 1n from AIN_P / AIN_N to GND, at the ADC pins. With the resistors they limit the bandwidth to about 8 kHz in the 1:1 range and 24 kHz in the 1:3 range (calculated). Use smaller capacitors for faster signals.
   - Pin 2 is not hard-wired to GND. Fit JP3 to ground it (normal single-ended use). With JP3 open the input is differential; keep pin 2 within a few volts of GND.
   - D4 SMBJ36CA from pin 1 to GND, D5 SMBJ36CA from pin 2 to GND, and C56 / C57 10p from pin 1 / 2 to GND (user's change, 2026-12-06).
   - There are no clamps at the ADC pins any more. The ADS8661W's internal protection holds ±20 V on each pin. In the 1:3 range a 36 V input gives 12 V at the pins, and even the D4 clamp voltage stays below 20 V there. **In the 1:1 range the input must stay within ±20 V.** Above that the ADC can be damaged (SBASB35, Table 6-1).
-  - Range relay K1 (Omron G6K-2F-Y, 5 V, DPDT). Off (default): its NC contacts connect R36 / R37 10k from AIN_P / AIN_M to GND → 1:3. On: divider open → 1:1.
+  - Range relay K1 (Omron G6K-2F-Y, 5 V, DPDT). Off (default): its NC contacts connect R36 / R37 10k from AIN_P / AIN_N to GND → 1:3. On: divider open → 1:1.
   - The relay is driven by BCBUS1 (net RANGE, Q1 BSS138, D8 flyback, R38 10k pull-down) in MPSSE mode. R38 overrides the FTDI's 75k internal pull-up (gate about 0.4 V), so the relay stays off, in the safe 36 V range, in every other mode and before the software runs. RANGE moved from BC0 to BC1 on 2026-12-08: in UART mode (UPDI) BC0 is the TXDEN output, which would switch the relay on every transmit; BC1 has no function in UART mode.
   - Ratios, with the ADC's 1.2 MΩ (±15 %) input in the ±12.288 V range:
     - 1:3: 10k ∥ 1.2 MΩ = 9.92k → gain 9.92 / 29.92 = 0.331 → full scale about ±37 V. Input resistance about 30 kΩ per side.
@@ -228,13 +230,16 @@ transport select swd
 
 `FtdiDebugger.kicad_pcb`, 100 × 86 mm, 4 layers, all parts on the top side. Placed and routed again on 2026-12-27.
 - **Outline:** a 100 × 86 mm rectangle with a concave quarter circle R10 cut out of every corner (centred on the corner).
-- **Mounting:** 4 × M3 (H1–H4), plated, with 2 mm copper clearance around each hole. Back holes at x 15, front holes at x 75 (25 mm from the front edge, so the line of headers can run past them); all at y 4.5 / 81.5.
+- **Mounting:** 4 × M3 (H1–H4), plated, with 2 mm copper clearance around each hole. Back holes at x 15, front holes at x 75; all at y 4.5 / 81.5.
 - **Layers:** F.Cu signals. In1.Cu is a solid ground plane. In2.Cu and B.Cu carry signals and supplies. Free copper on F, In2 and B is filled with ground.
 - **Back edge (x = 0):** USB-C J1 in the middle (y 43), mouth flush with the edge. LEDs at the edge: D1 (+3V3) and D2 (activity) above it, D3 (VTG), D9 (RX) and D10 (TX) below it.
 - **Front edge (x = 100):**
-  - ADC terminal J8 at y 21. The wire side is flush with the edge. + is the lower pin (y 22.25), − the upper one; both are marked.
-  - LA header J7 at y 46, the only right-angle pin header. The bodies of J8 and J7 are about 14 mm apart. J7's pins stick out about 6 mm.
-- **Target headers:** upright, in one line at x 84, about 7 mm apart. From top to bottom: J5 UPDI, J4 Cortex, J3 ISP, J2 JTAG. No small parts sit in this line, so the plugs have room.
+  - ADC terminal J8 near the top corner. The wire side is flush with the edge. + is the lower pin, − the upper one; both are marked.
+  - LA header J7 at y 46, the only right-angle pin header. Its pins stick out about 6 mm.
+- **Target headers:** upright, all below the analog corner, so no target signal crosses it: J5 UPDI, J3 ISP and J2 JTAG in one line at x 84, J4 Cortex to the right of J2, below the LA header.
+- **Analog input:** J8, C56 / C57, D5, D4, JP3, R34 / R35, K1 and U21 sit in line. Both tracks run from pad to pad on F.Cu, without branches or vias, and side by side (0.25 mm) from K1 on. They are laid by hand (`ANALOG_PATHS` in `gen_pcb.py`), and no other F.Cu track crosses them.
+- **USB pair:** U2 to U1 side by side on F.Cu without vias, D+ around C61. No 90 Ω impedance control.
+- **Decoupling:** every 100n sits 0.55 to 0.8 mm from its supply pin. The supply reaches the capacitor pad first, then the pin.
 - **Bottom side edge (y = 86):** the right-angle slide switches, from left to right:
   - SW1, target supply: left 5 V, right 3.3 V
   - SW3, target supply: left on, right off
@@ -245,10 +250,8 @@ transport select swd
   - Spacing 0.2 mm, signals 0.2 mm, copper 0.2 mm from the outline, vias 0.6 / 0.3 mm. GND vias connect fully, GND pads through thermal spokes.
   - Supplies are up to 1 mm wide. They get narrower at small pads and where neighbours leave no room (0.2 mm at the FT2232HL's pins).
 - **3D models:** the ones for J4 and J8 (`FtdiDebugger.3dshapes`) are simple bodies built from the data sheet dimensions. KiCad has none for these parts. J4's footprint is in `FtdiDebugger.pretty`, from Samtec's land pattern.
-- **How it was routed:** `tools/gen_pcb.py`: Freerouting 2.1, then every track is made to leave its pad straight (`tools/pad_exits.py`), the supplies are widened and the ground filled. One track (EEDATA to R8) was moved to In2 by a separate script. Running it again does not give this exact board.
-- **DRC:** 0 errors, 0 unconnected, schematic parity clean. Only silkscreen warnings remain (texts close to each other or to the edge).
-- **Not checked:**
-  - The USB pair is routed as two ordinary tracks, with no 90 Ω impedance control. U2 to U1 is about 14 mm per line with 2 vias each.
+- **How it was routed:** `tools/gen_pcb.py`: hand-placed parts, analog and USB pairs and capacitor-to-pin tracks first, then Freerouting 2.1 for the rest and `tools/close_open.py` for the connections it leaves open. After that every track is made to leave its pad straight (`tools/pad_exits.py`), the supplies are widened, the ground is filled and the reference texts are moved to free places (`tools/silk_labels.py`). Running it again does not give this exact board.
+- **DRC:** 0 errors, 0 unconnected, schematic parity clean. The silkscreen warnings left are connector outlines at the board edge and over J4's locating holes.
 - `FtdiDebugger.kicad_pcb.bak-before-outline`, `FtdiDebugger.kicad_pro.bak-before-outline`: the board (eleven TXU0101, square corners) and project file before 2026-12-08.
 - `FtdiDebugger.kicad_sch.bak-before-quad`, `FtdiDebugger.kicad_sym.bak-before-quad`: schematic and symbols with the eleven TXU0101.
 - `FtdiDebugger.kicad_pcb.bak-before-angled`: an older board with straight headers.
@@ -258,6 +261,8 @@ transport select swd
 
 - `tools/gen_pcb.py`: places and routes the board (KiCad's Python, Freerouting).
 - `tools/pad_exits.py`: straightens the pad exits after routing; `gen_pcb.py` runs it.
+- `tools/close_open.py`: routes what Freerouting leaves open, moving other tracks if needed; `gen_pcb.py` runs it.
+- `tools/silk_labels.py`: moves the reference texts to free places; `gen_pcb.py` runs it.
 - `FtdiDebugger.pretty`, `FtdiDebugger.3dshapes`, `fp-lib-table`: footprint of J4, 3D bodies of J4 and J8.
 - `tools/gen_library.py`: writes `FtdiDebugger.kicad_sym` (TXU0101, TXU0104 / TXU0204 / TXU0304, TPS2553, ADS8661W and the VTG / +5VA power symbols).
 - `tools/gen_schematic.py`: writes the schematic. The core `tools/sch_core.py` and `tools/sexpr.py` are copied from PowerControl.

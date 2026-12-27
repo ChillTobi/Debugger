@@ -13225,6 +13225,566 @@
 			)
 		)
 	)
+	(junction
+		(at 73.66 342.9)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "51ab515b-77b0-4e83-a110-d28fd6d49606")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 73.66 346.71 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "075c4a13-66f6-4e83-9eaa-5096ef3fc2bb")
+		(property "Reference" "C59"
+			(at 77.775 345.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1n"
+			(at 77.775 347.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 73.66 346.71 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 73.66 346.71 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 73.66 346.71 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a8162b73-95ad-437c-9010-59d2e84e9979")
+		)
+		(pin "2"
+			(uuid "69d9c3a2-22a9-4c4c-bbfd-835e8d0c3ea8")
+		)
+		(instances
+			(project "FtdiDebugger"
+				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
+					(reference "C59")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 73.66 350.52 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "1f456a89-097e-4198-8b91-7c1078738b32")
+		(property "Reference" "#PWR343"
+			(at 73.66 350.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 73.66 354.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 73.66 350.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 73.66 350.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 73.66 350.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "433e0eda-7f3d-4318-a83e-df94fabc66f4")
+		)
+		(instances
+			(project "FtdiDebugger"
+				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
+					(reference "#PWR343")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(junction
+		(at 73.66 363.22)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ba566139-f17d-4253-b734-231521436103")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 73.66 367.03 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "65dcb0c4-d857-4cd2-8df0-e89579169252")
+		(property "Reference" "C60"
+			(at 77.775 365.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1n"
+			(at 77.775 368.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 73.66 367.03 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 73.66 367.03 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 73.66 367.03 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9c231900-bf70-4652-9b3a-92a1c161689a")
+		)
+		(pin "2"
+			(uuid "b0061dec-5fa5-45ce-9275-2c5e5c8c529c")
+		)
+		(instances
+			(project "FtdiDebugger"
+				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
+					(reference "C60")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 73.66 370.84 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "4176f21a-c351-49fa-b535-d8b8296fda9f")
+		(property "Reference" "#PWR344"
+			(at 73.66 370.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 73.66 375.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 73.66 370.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 73.66 370.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 73.66 370.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "44f5f081-02c0-4259-b60f-6632eb7cecc3")
+		)
+		(instances
+			(project "FtdiDebugger"
+				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
+					(reference "#PWR344")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(junction
+		(at 81.28 129.54)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1ab77aea-301c-49e6-a18a-b779228d7e5f")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 73.66 133.35 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "821b2970-17e5-4941-a483-ceb331f171ee")
+		(property "Reference" "C61"
+			(at 77.775 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100n"
+			(at 77.775 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 73.66 133.35 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 73.66 133.35 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 73.66 133.35 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bd4b3923-9d7f-4cb7-bb8e-c145f051b094")
+		)
+		(pin "2"
+			(uuid "92d35cdf-1dfb-411a-a813-f4c5507ff10e")
+		)
+		(instances
+			(project "FtdiDebugger"
+				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
+					(reference "C61")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 73.66 137.16 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "0f3790cc-1425-4b55-a7a6-9175f9f843f3")
+		(property "Reference" "#PWR345"
+			(at 73.66 137.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 73.66 141.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 73.66 137.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 73.66 137.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 73.66 137.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "02e5a695-09a5-4f28-9af3-4b27f274bf24")
+		)
+		(instances
+			(project "FtdiDebugger"
+				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
+					(reference "#PWR345")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 73.66 129.54) (xy 81.28 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e7a719f8-bc03-448e-8803-e33d6bcefc99")
+	)
+	(wire
+		(pts
+			(xy 91.44 124.46) (xy 99.06 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "78a4f725-e4c3-4585-9cc0-888aaf5d2bd3")
+	)
+	(junction
+		(at 99.06 124.46)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d9f3f47c-013d-4ddd-8aa7-f2d2ce404e86")
+	)
+	(wire
+		(pts
+			(xy 93.98 137.16) (xy 99.06 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "032d0a90-4af6-4772-b2e8-3abe74532589")
+	)
+	(junction
+		(at 99.06 137.16)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c7c36267-d7f4-42e3-a572-257aa0e429dd")
+	)
+	(label "ADC_IN_P"
+		(at 35.56 342.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "68bd5e0f-c7c4-447b-9737-5fc9cdd2ad42")
+	)
+	(label "ADC_IN_N"
+		(at 25.4 363.22 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "60f990f2-5de9-425e-8f1e-4c0b8359a6d4")
+	)
+	(netclass_flag ""
+		(length 2.54)
+		(shape round)
+		(at 50.8 342.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "491d559c-f3c4-4543-9467-c308a03cf8bc")
+		(property "Netclass" "DIFF"
+			(at 51.8 340.36 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+	)
+	(netclass_flag ""
+		(length 2.54)
+		(shape round)
+		(at 50.8 363.22 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "60cdb8e0-4436-406d-9819-c8ae9b225d8b")
+		(property "Netclass" "DIFF"
+			(at 51.8 360.68 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+	)
+	(netclass_flag ""
+		(length 2.54)
+		(shape round)
+		(at 71.12 342.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e5fc193a-ecad-4ab9-bd6b-60e7ffe0f1bd")
+		(property "Netclass" "DIFF"
+			(at 72.12 340.36 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+	)
+	(netclass_flag ""
+		(length 2.54)
+		(shape round)
+		(at 71.12 363.22 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2a41f47d-2a75-4048-8770-77ed9ac6dddc")
+		(property "Netclass" "DIFF"
+			(at 72.12 360.68 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+	)
 	(label "AIN_P"
 		(at 76.2 342.9 0)
 		(effects
@@ -13235,7 +13795,7 @@
 		)
 		(uuid "bbeec01b-734e-446a-8cbf-1dce8938d03a")
 	)
-	(label "AIN_M"
+	(label "AIN_N"
 		(at 76.2 363.22 0)
 		(effects
 			(font
@@ -13245,7 +13805,7 @@
 		)
 		(uuid "8f101648-757e-48f5-a2b9-d62cc03d5600")
 	)
-	(text "J8: 1 = AIN+, 2 = AIN-\nD4 / D5: J8 pin 1 / 2 to GND (SMBJ36CA)\nC56 / C57 10p: J8 pin 1 / 2 to GND\n20k / 10k: 0.1 % thin film, 0603\nJP3 fitted: pin 2 on GND (single-ended);\nopen: differential, pin 2 near GND"
+	(text "J8: 1 = AIN+, 2 = AIN-\nD4 / D5: J8 pin 1 / 2 to GND (SMBJ36CA)\nC56 / C57 10p: J8 pin 1 / 2 to GND\nC59 / C60 1n: AIN_P / AIN_N to GND, at the ADC pins\n20k / 10k: 0.1 % thin film, 0603\nJP3 fitted: pin 2 on GND (single-ended);\nopen: differential, pin 2 near GND"
 		(exclude_from_sim no)
 		(at 18 404 0)
 		(effects
@@ -27484,17 +28044,6 @@
 		)
 		(uuid "3d117004-b49c-5496-985a-fa9de42137cb")
 	)
-	(text "VREGIN"
-		(exclude_from_sim no)
-		(at 79.28 271 0)
-		(effects
-			(font
-				(size 1 1)
-			)
-			(justify left bottom)
-		)
-		(uuid "3d372459-b39b-5a13-b205-1fa40956e47f")
-	)
 	(text "Channel B, one mode at a time\n  UART (UPDI): BD0 TXD, BD1 RXD, BD2 RTS# low,\n     BD3 high -> UPDI_EN\n  MPSSE (ADC): BD0 SCLK, BD1 SDI, BD2 SDO, BD3 CS,\n     BD4 low, BC1 RANGE (high = 1:1)\n  bitbang (LA): BD1, BD5 .. BD7 in, BD4 out high\nTarget nets: T_TCK, T_TDI, T_TMS (= SWDIO),\n  T_TDO (= MISO, SWO, UPDI, TPIDATA), T_RST"
 		(exclude_from_sim no)
 		(at 85 323 0)
@@ -27516,17 +28065,6 @@
 			(justify left bottom)
 		)
 		(uuid "5e1ef250-950f-547f-bb11-02c6da86eefa")
-	)
-	(text "VREGOUT"
-		(exclude_from_sim no)
-		(at 91.98 271 0)
-		(effects
-			(font
-				(size 1 1)
-			)
-			(justify left bottom)
-		)
-		(uuid "6836f17e-ed26-5394-a885-18532c04ea54")
 	)
 	(text "VPHY"
 		(exclude_from_sim no)
@@ -27585,7 +28123,7 @@
 		)
 		(uuid "b34ccf0a-edeb-58b5-aa5e-af2bf6b87ab7")
 	)
-	(text "Reference U22 REF5040: set INTREF_DIS = 1 (RANGE_SEL_REG bit 6),\nkeep the range at +-3 x VREF (+-12.288 V)\ninputs from the front end: AIN_P / AIN_M (1:1 or 1:3, relay K1)\nchannel B in MPSSE mode: BD0 SCLK, BD1 SDI, BD2 SDO, BD3 CS\npull-ups on CS / SDO: idle high, so UPDI and LA stay off"
+	(text "Reference U22 REF5040: set INTREF_DIS = 1 (RANGE_SEL_REG bit 6),\nkeep the range at +-3 x VREF (+-12.288 V)\ninputs from the front end: AIN_P / AIN_N (1:1 or 1:3, relay K1)\nchannel B in MPSSE mode: BD0 SCLK, BD1 SDI, BD2 SDO, BD3 CS\npull-ups on CS / SDO: idle high, so UPDI and LA stay off"
 		(exclude_from_sim no)
 		(at 158 401 0)
 		(effects
@@ -28781,17 +29319,6 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 254)
-			(xy 81.28 255.27)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0a5d92c6-076d-5d60-9aa6-5f3391edc991")
-	)
-	(wire
-		(pts
 			(xy 160.02 337.82)
 			(xy 160.02 339.09)
 		)
@@ -29464,17 +29991,6 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 262.89)
-			(xy 81.28 264.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "60ba72f2-2688-5283-8450-9c6663682e45")
-	)
-	(wire
-		(pts
 			(xy 95.25 165.1)
 			(xy 93.98 165.1)
 		)
@@ -29912,17 +30428,6 @@
 			(type default)
 		)
 		(uuid "9744b55f-46b9-51d7-9e31-1e135be82f7f")
-	)
-	(wire
-		(pts
-			(xy 93.98 262.89)
-			(xy 93.98 264.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9814930b-e1e3-53eb-a28a-5e551c047519")
 	)
 	(wire
 		(pts
@@ -30410,17 +30915,6 @@
 	)
 	(wire
 		(pts
-			(xy 93.98 254)
-			(xy 93.98 255.27)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dc0e640b-646b-564f-b5ca-1c63973e5b67")
-	)
-	(wire
-		(pts
 			(xy 165.1 132.08)
 			(xy 170.18 132.08)
 		)
@@ -30682,7 +31176,7 @@
 		)
 		(uuid "185658fb-faef-5832-8460-f92d41956f1e")
 	)
-	(label "AIN_M"
+	(label "AIN_N"
 		(at 180.34 368.3 180)
 		(effects
 			(font
@@ -30902,7 +31396,7 @@
 		)
 		(uuid "d0904dc6-7b02-5f89-ad51-9348b81c9d0c")
 	)
-	(label "AIN_M"
+	(label "AIN_N"
 		(at 100.33 347.98 180)
 		(effects
 			(font
@@ -33660,7 +34154,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 93.98 264.16 0)
+		(at 99.06 144.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -33670,7 +34164,7 @@
 		(dnp no)
 		(uuid "443bcbd1-82a6-5cac-b04b-b2f9f3e072e7")
 		(property "Reference" "#PWR048"
-			(at 93.98 264.16 0)
+			(at 99.06 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33681,7 +34175,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 93.98 268.36 0)
+			(at 99.06 148.98 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33691,7 +34185,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 93.98 264.16 0)
+			(at 99.06 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33702,7 +34196,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 93.98 264.16 0)
+			(at 99.06 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33713,7 +34207,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 93.98 264.16 0)
+			(at 99.06 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34124,7 +34618,7 @@
 	)
 	(symbol
 		(lib_id "power:+1V8")
-		(at 99.06 137.16 180)
+		(at 93.98 137.16 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -34134,7 +34628,7 @@
 		(dnp no)
 		(uuid "50330b31-3c91-570a-a556-45db38750db7")
 		(property "Reference" "#PWR015"
-			(at 99.06 137.16 0)
+			(at 93.98 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34145,7 +34639,7 @@
 			)
 		)
 		(property "Value" "+1V8"
-			(at 99.06 141.36 0)
+			(at 93.98 141.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34155,7 +34649,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 99.06 137.16 0)
+			(at 93.98 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34166,7 +34660,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 99.06 137.16 0)
+			(at 93.98 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34177,7 +34671,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 99.06 137.16 0)
+			(at 93.98 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35221,7 +35715,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 81.28 259.08 0)
+		(at 91.44 128.27 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -35231,7 +35725,7 @@
 		(dnp no)
 		(uuid "6b36c300-36dd-5090-863b-9955d11f1a5f")
 		(property "Reference" "C14"
-			(at 85.395 257.81 0)
+			(at 95.555 127.0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35241,7 +35735,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 85.92 260.35 0)
+			(at 96.08 129.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35251,7 +35745,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 81.28 259.08 0)
+			(at 91.44 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35262,7 +35756,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 259.08 0)
+			(at 91.44 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35273,7 +35767,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 81.28 259.08 0)
+			(at 91.44 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35284,7 +35778,7 @@
 			)
 		)
 		(property "Voltage" "50V"
-			(at 81.28 259.08 0)
+			(at 91.44 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -36516,83 +37010,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+1V8")
-		(at 93.98 254 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "8db4d5f9-9b07-5e14-98e9-5a3c5641baec")
-		(property "Reference" "#PWR047"
-			(at 93.98 254 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+1V8"
-			(at 93.98 250.4 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 93.98 254 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 93.98 254 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+1V8\""
-			(at 93.98 254 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "6a14e497-2eb8-5f01-8204-5e91ea63d4a1")
-		)
-		(instances
-			(project "FtdiDebugger"
-				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
-					(reference "#PWR047")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 135.89 345.44 90)
 		(unit 1)
@@ -37474,7 +37891,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 93.98 259.08 0)
+		(at 99.06 140.97 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -37484,7 +37901,7 @@
 		(dnp no)
 		(uuid "a19ec54e-a085-5345-9133-378640f20bec")
 		(property "Reference" "C15"
-			(at 98.095 257.81 0)
+			(at 103.175 139.7 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -37494,7 +37911,7 @@
 			)
 		)
 		(property "Value" "4u7"
-			(at 98.095 260.35 0)
+			(at 103.175 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -37504,7 +37921,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 93.98 259.08 0)
+			(at 99.06 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37515,7 +37932,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 93.98 259.08 0)
+			(at 99.06 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37526,7 +37943,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 93.98 259.08 0)
+			(at 99.06 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38897,7 +39314,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 81.28 264.16 0)
+		(at 91.44 132.08 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -38907,7 +39324,7 @@
 		(dnp no)
 		(uuid "b98c6ff6-c806-59e1-b76c-1dce93b9dcb3")
 		(property "Reference" "#PWR046"
-			(at 81.28 264.16 0)
+			(at 91.44 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38918,7 +39335,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 81.28 268.36 0)
+			(at 91.44 136.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38928,7 +39345,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 81.28 264.16 0)
+			(at 91.44 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38939,7 +39356,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 264.16 0)
+			(at 91.44 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38950,7 +39367,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 81.28 264.16 0)
+			(at 91.44 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41109,83 +41526,6 @@
 			(project "FtdiDebugger"
 				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
 					(reference "C1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 81.28 254 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e907cea5-7e10-53dc-b612-c3ac497ffdef")
-		(property "Reference" "#PWR045"
-			(at 81.28 254 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 81.28 250.4 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 81.28 254 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 81.28 254 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 81.28 254 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "08dff2ff-50c9-5c10-bd9e-c613b10f1faa")
-		)
-		(instances
-			(project "FtdiDebugger"
-				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
-					(reference "#PWR045")
 					(unit 1)
 				)
 			)

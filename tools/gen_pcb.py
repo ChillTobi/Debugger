@@ -20,6 +20,8 @@ import pcbnew
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sexpr import parse, S
+from silk_labels import tidy
+from close_open import close
 from pad_exits import straighten
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,16 +61,29 @@ PLACE = {
     'U3': (12.0, 62.0, 0),               # LP38690 (TO-252)
     # front edge: ADC terminal (replaces the BNC, user 2026-12-27): wire side flush with the edge (2.8 mm in front of
     # the pins); LA header 14 mm away from it, plastic body flush with the edge, pins outside
-    'J8': (W - 2.8, 22.25, 90),
+    'J8': (W - 2.8, 17.9, 90),
+    # the analog input is a differential pair laid out in line (user 2026-12-27): J8, 10p, TVS, JP3, 20k, relay, ADC; both
+    # tracks run through the pads, no side branches (ANALOG_PATHS). C56 / C57 face each other with their GND pads; D5 and
+    # D4 side by side, GND pads down on the same level, the plus track passes under D5 (ANALOG_GND joins the GND pads)
+    'C57': (88.4, 14.575, 270), 'C56': (88.4, 17.725, 90), 'D5': (85.0, 16.45, 270), 'D4': (80.3, 16.45, 90),
+    'JP3': (76.15, 12.7, 180), 'R35': (72.75, 12.7, 180), 'R34': (72.75, 14.3, 180),
+    # 1n at the ADC pins 5 / 6 (user 2026-12-27): signal pads facing each other, the pair runs through them
+    'C59': (52.2, 9.0, 0), 'C60': (49.1, 9.0, 180),
+    # supplies of the ADC: 100n directly at pins 16 / 14, 10u behind them
+    'C46': (51.6, 17.4, 270), 'C48': (49.2, 17.4, 270), 'C44': (53.75, 17.9, 270), 'C47': (47.1, 17.9, 270),
     'J7': (W - 4.04, 40.9, 0),
-    # target headers, upright, in one line (axis x = 84), about 7 mm between them, pin 1 top left (user 2026-12-27)
-    'J5': (84.0, 4.8, 0), 'J4': (84.0, 25.0, 0), 'J3': (82.73, 44.1, 0), 'J2': (82.73, 67.2, 0),
+    # target headers, upright, all in the lower half so that the JTAG lines stay away from the analog input: UPDI, ISP and
+    # AVR JTAG in one line (axis x = 84), Cortex to the right of AVR JTAG below the LA header (user 2026-12-27)
+    'J5': (84.0, 27.5, 0), 'J4': (94.5, 68.2, 0), 'J3': (82.73, 44.1, 0), 'J2': (82.73, 67.2, 0),
     # right-angle slide switches at the bottom side edge, lever outside (user 2026-12-27): SW2, SW3 flush with the
     # edge, SW1 0.75 mm behind it (its second pin row lies 0.35 mm behind its front)
     'SW1': (34.5, H - 4.4, 0), 'SW3': (48.5, H - 2.2, 0), 'SW2': (63.0, H - 2.2, 0),
     # ADC (AIN towards the front end on the right, SPI towards the FT2232H on the left)
     'U21': (50.0, 13.0, 180),
-    'K1': (67.0, 14.5, 0),
+    'U22': (58.6, 23.0, 90),              # reference: output side (pins 5 ... 8) towards U21, not across the pair
+    'C51': (55.1, 11.5, 0), 'C49': (55.1, 13.7, 0),      # REFCAP / REFIO: at the pins, on their side of the pair
+    'U19': (74.0, 24.25, 270),
+    'K1': (65.6, 13.3, 0),
     # logic analyzer: A side towards J7, B side towards the FT2232H
     'U20': (72.0, 33.0, 180),
     # translators, one TSSOP-14 per mode (2026-12-08), A side (FTDI) left, B side (target) right:
@@ -77,12 +92,38 @@ PLACE = {
     'U7': (42.0, 58.0, 0), 'U8': (56.0, 58.0, 0), 'U16': (69.0, 58.0, 180),
     'U11': (38.0, 69.0, 0), 'U18': (47.0, 69.0, 0), 'U17': (65.0, 69.0, 0),
 }
+# decoupling (user, 2026-12-27): every capacitor as close as possible to its supply pin, and the supply reaches the
+# capacitor pad first, then the pin.  cap: (IC, pin, side of the pin, direction signal pad -> GND pad, sideways shift);
+# side None: the capacitor is in PLACE already, only its track is laid
+UP, DOWN, LEFT, RIGHT = (0, -1), (0, 1), (-1, 0), (1, 0)
+DECAPS = {
+    'C6': ('U1', '4', LEFT, LEFT, -0.3), 'C4': ('U1', '9', LEFT, LEFT, 0.3), 'C16': ('U1', '12', LEFT, LEFT, 0.8),
+    'C10': ('U1', '20', DOWN, DOWN, 0), 'C11': ('U1', '31', DOWN, DOWN, 0),
+    'C17': ('U1', '37', RIGHT, RIGHT, 0), 'C12': ('U1', '42', RIGHT, RIGHT, 0),
+    'C14': ('U1', '50', UP, UP, -0.35), 'C15': ('U1', '49', UP, UP, 0.95), 'C13': ('U1', '56', UP, UP, 0),
+    'C18': ('U1', '64', UP, UP, 0), 'C19': ('U4', '6', UP, UP, -0.2),
+    'C61': ('U2', '5', RIGHT, RIGHT, 0),
+    'C1': ('U3', '3', DOWN, DOWN, 0), 'C2': ('U3', '1', UP, UP, 0),
+    'C20': ('U5', '1', LEFT, UP, 0), 'C21': ('U5', '14', RIGHT, UP, 0),
+    'C22': ('U6', '1', LEFT, UP, 0), 'C23': ('U6', '14', RIGHT, UP, 0),
+    'C24': ('U7', '1', LEFT, UP, 0), 'C25': ('U7', '14', RIGHT, UP, 0),
+    'C26': ('U8', '1', LEFT, UP, 0), 'C27': ('U8', '14', RIGHT, UP, 0),
+    'C28': ('U9', '1', LEFT, UP, 0), 'C29': ('U9', '6', RIGHT, UP, 0),
+    'C55': ('U11', '5', RIGHT, RIGHT, 0), 'C30': ('U18', '5', RIGHT, RIGHT, 0), 'C43': ('U17', '1', LEFT, UP, 0),
+    'C31': ('U16', '1', RIGHT, DOWN, 0), 'C32': ('U16', '5', LEFT, LEFT, 0),
+    'C54': ('U19', '5', DOWN, DOWN, 0), 'C52': ('U20', '1', RIGHT, DOWN, 0), 'C53': ('U20', '14', LEFT, DOWN, 0),
+    'C58': ('U22', '2', DOWN, DOWN, 0),
+    'C46': ('U21', '16', None, DOWN, 0), 'C48': ('U21', '14', None, DOWN, 0),
+    'C49': ('U21', '2', None, RIGHT, 0), 'C51': ('U21', '4', None, RIGHT, 0),
+}
+# capacitor to pin where the plain way would leave the pad slanted
+DECAP_PATHS = {'C16': [(19.33, 37.75), (18.15, 37.75), (17.85, 38.05), (17.85, 38.55)]}
 # small parts that belong to a particular pin (otherwise: the nearest part in the schematic that shares a net)
 HINT = {
     'C10': ('U1', '20'), 'C11': ('U1', '31'), 'C12': ('U1', '42'), 'C13': ('U1', '56'), 'C14': ('U1', '50'),
     'C19': ('U1', '31'), 'C15': ('U1', '49'), 'C16': ('U1', '12'), 'C17': ('U1', '37'), 'C18': ('U1', '64'),
-    'C4': ('U1', '9'), 'C5': ('U1', '9'), 'C6': ('U1', '4'), 'C7': ('U1', '4'),
-    'FB2': ('U1', '9'), 'FB3': ('U1', '4'), 'R4': ('U1', '6'), 'R5': ('U1', '14'),
+    'C5': ('C4', '1'), 'C7': ('C6', '1'),
+    'FB2': ('C5', '1'), 'FB3': ('C7', '1'), 'R4': ('U1', '6'), 'R5': ('U1', '14'),
     'C8': ('Y1', '1'), 'C9': ('Y1', '3'),
     'R6': ('U1', '63'), 'R7': ('U1', '62'), 'R8': ('U1', '61'), 'R9': ('U4', '1'),
     'C1': ('U3', '3'), 'C2': ('U3', '1'), 'FB1': ('J1', 'A4'), 'C3': ('J1', 'A4'),
@@ -99,7 +140,30 @@ HINT = {
     'R36': ('K1', '6'), 'R37': ('K1', '3'), 'D8': ('K1', '8'), 'Q1': ('K1', '8'), 'R38': ('K1', '8'),
 }
 # no small parts here: the line of target headers (room for the plugs), the texts at J8 and J7
-RESERVED = ((78.8, 0.0, 89.2, H), (90.0, 14.5, 99.6, 16.2), (93.5, 36.8, 99.6, 38.9))
+RESERVED = ((13.9, 35.0, 15.5, 42.4), (13.4, 43.5, 17.6, 44.6), (14.4, 40.5, 17.6, 43.4), (70.3, 11.8, 77.0, 15.2), (77.0, 11.8, 92.0, 20.4), (54.9, 6.6, 61.0, 13.4), (47.0, 6.6, 56.5, 10.4), (78.8, 23.5, 89.2, H), (89.2, 57.5, W, 76.5), (89.5, 20.8, W, 22.9), (93.5, 36.8, 99.6, 38.9))
+# the analog pair, F.Cu 0.2 mm, laid by hand and locked: from pad to pad in line, 0.25 mm apart from K1 to U21
+ANALOG_PATHS = {
+    '/ADC_IN_N': [(97.2, 15.4), (92.2, 15.4), (90.6, 15.4), (89.0, 13.8), (88.4, 13.8), (85.0, 13.8), (83.5, 13.8),
+                  (82.4, 12.7), (76.15, 12.7), (73.575, 12.7)],
+    '/ADC_IN_P': [(97.2, 17.9), (92.2, 17.9), (90.2, 17.9), (89.6, 18.5), (88.4, 18.5), (87.8, 18.5), (85.75, 16.45),
+                  (83.7, 16.45), (81.55, 14.3), (80.3, 14.3), (73.575, 14.3)],
+    '/AIN_N': [(71.925, 12.7), (69.1, 12.7), (67.1, 12.7), (66.65, 12.25), (63.6, 12.25), (63.35, 12.0), (60.836, 12.0),
+               (55.986, 7.15), (50.45, 7.15), (50.1, 7.5), (50.1, 9.0), (50.1, 9.85), (50.325, 10.075), (50.325, 11.04)],
+    '/AIN_P': [(71.925, 14.3), (71.5, 14.3), (71.0, 13.8), (67.6, 13.8), (66.5, 12.7), (62.1, 12.7), (60.9, 12.7),
+               (55.8, 7.6), (51.55, 7.6), (51.2, 7.95), (51.2, 9.0), (51.2, 9.85), (50.975, 10.075), (50.975, 11.04)],
+}
+ANALOG_GND = (((88.4, 15.35), (88.4, 16.95), 0.8), ((85.0, 18.6), (80.3, 18.6), 1.0))      # C57 - C56, D5 - D4
+# USB D+ / D- between U2 and U1, side by side on F.Cu without a via; D+ goes round C61.  With them the two supplies
+# they would lock in: C4 and C61 get theirs through a via of their own.
+USB_PATHS = {
+    'Net-(U1-DM)': [(12.74, 42.05), (14.0, 42.05), (14.5, 41.55), (14.5, 35.75), (15.0, 35.25), (19.33, 35.25)],
+    'Net-(U1-DP)': [(12.74, 43.95), (16.3, 43.95), (16.95, 43.3), (16.95, 41.5), (16.4, 40.95), (15.5, 40.95),
+                    (14.95, 40.4), (14.95, 36.0), (15.2, 35.75), (19.33, 35.75)],
+}
+FEEDS = (('Net-(U1-VPLL)', [(17.2, 36.55), (17.2, 37.55)], 0.3), ('+5V', [(14.6, 43.0), (14.6, 42.3), (15.15, 41.75)], 0.4),
+         ('GND', [(15.95, 43.0), (15.95, 41.95)], 0.3))
+# no other track on F.Cu: the gap under R34 / R35
+ANALOG_KEEPOUT = ((72.4, 12.2, 73.1, 14.8),)
 ORDER_FIRST = ('C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C4', 'C6', 'C5', 'C7',
                'FB2', 'FB3', 'C8', 'C9', 'R4', 'R5')
 
@@ -290,6 +354,12 @@ def build_board(comps, nets):
         nc.SetClearance(mm(CLEARANCE)); nc.SetTrackWidth(mm(width))
         nc.SetViaDiameter(mm(VIA[0])); nc.SetViaDrill(mm(VIA[1]))
         ns.SetNetclass(cname, nc)
+    nc = pcbnew.NETCLASS('DIFF')
+    nc.SetClearance(mm(CLEARANCE)); nc.SetTrackWidth(mm(0.2)); nc.SetDiffPairWidth(mm(0.2)); nc.SetDiffPairGap(mm(0.25))
+    nc.SetViaDiameter(mm(VIA[0])); nc.SetViaDrill(mm(VIA[1]))
+    ns.SetNetclass('DIFF', nc)
+    for name in ANALOG_PATHS:
+        ns.SetNetclassPatternAssignment(name, 'DIFF')
     for name in POWER_04:
         ns.SetNetclassPatternAssignment(name, 'Power04')
     for name in POWER_03:
@@ -336,6 +406,146 @@ def build_board(comps, nets):
     return board, footprints, net_items, pad_net, part_nets
 
 
+def pad_box(fp, number):
+    """Copper of a pad: (x0, y0, x1, y1) in board coordinates."""
+    b = next(p for p in fp.Pads() if p.GetNumber() == number).GetBoundingBox()
+    (x0, y0), (x1, y1) = to_board(pcbnew.VECTOR2I(b.GetLeft(), b.GetTop())), to_board(pcbnew.VECTOR2I(b.GetRight(), b.GetBottom()))
+    return x0, y0, x1, y1
+
+
+def place_decaps(footprints):
+    """DECAPS: every capacitor at its pin, moved outwards only as far as the courtyards demand."""
+    fixed = [courtyard(footprints[r]) for r in list(PLACE) + list(HOLES)]
+    done = []
+    for cap, (ic, pin, side, gnd, shift) in DECAPS.items():
+        if side is None:
+            continue
+        fp, box = footprints[cap], pad_box(footprints[ic], pin)
+        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        put(fp, 0.0, 0.0, {RIGHT: 0, UP: 90, LEFT: 180, DOWN: 270}[gnd])
+        s = pad_box(fp, '1')                                     # pad 1 is the supply side of every capacitor
+        sx, sy = (s[0] + s[2]) / 2, (s[1] + s[3]) / 2
+        gap = 0.3 if ic != 'U1' else 0.55                        # FT2232H: room for the neighbours to turn away
+        while True:
+            if side[0]:
+                x = (box[2] if side[0] > 0 else box[0]) + side[0] * (gap + (s[2] - s[0]) / 2) - sx
+                y = cy + shift - sy
+            else:
+                y = (box[3] if side[1] > 0 else box[1]) + side[1] * (gap + (s[3] - s[1]) / 2) - sy
+                x = cx + shift - sx
+            put(fp, x, y, {RIGHT: 0, UP: 90, LEFT: 180, DOWN: 270}[gnd])
+            c = courtyard(fp)
+            hit = [f for f in fixed if c[0] < f[2] - 0.01 and c[2] > f[0] + 0.01 and c[1] < f[3] - 0.01 and c[3] > f[1] + 0.01]
+            if not hit:
+                break
+            gap += 0.05
+            if gap > 2.5:
+                raise RuntimeError('no room for %s at %s.%s' % (cap, ic, pin))
+        fixed.append(c)
+        done.append(cap)
+    return done
+
+
+def decap_tracks(board, footprints, net_items, pad_net, wide=False):
+    """The last piece of every supply: capacitor pad -> IC pin, straight out of both pads."""
+    for cap, (ic, pin, side, gnd, shift) in DECAPS.items():
+        a, c = pad_box(footprints[ic], pin), pad_box(footprints[cap], '1')
+        net = pad_net[(ic, pin)]
+        assert net == pad_net[(cap, '1')], (cap, ic, pin, net, pad_net[(cap, '1')])
+        if side is None:
+            dx = max(c[0] - a[2], a[0] - c[2]); dy = max(c[1] - a[3], a[1] - c[3])
+            side = (math.copysign(1, c[0] - a[0]), 0) if dx > dy else (0, math.copysign(1, c[1] - a[1]))
+        w = 0.2 if min(a[2] - a[0], a[3] - a[1]) < 0.35 else 0.3
+        k = 1 if side[0] else 0                                  # the sideways axis
+        if wide:                                                 # as wide as the pin, where the way is straight
+            m = (a[k] + a[k + 2]) / 2
+            w2 = math.floor(min(1.0, a[k + 2] - a[k], 2 * (m - c[k]), 2 * (c[k + 2] - m)) * 20 + 1e-6) / 20 - 0.0
+            w = max(w, w2 if c[k] + w2 / 2 <= m <= c[k + 2] - w2 / 2 else 0)
+        p = [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2]
+        e = 0.0 if wide and w > 0.3 else 0.05
+        lo, hi = c[k] + w / 2 + e, c[k + 2] - w / 2 - e
+        q = list(p)
+        q[k] = min(max(p[k], lo), hi)
+        d, s = abs(q[k] - p[k]), side[1 - k]
+        q[1 - k] = (c[1 - k] + c[3 - k]) / 2
+        path = [tuple(p)]
+        if d > 1e-6:
+            e = a[3 - k] if s > 0 else a[1 - k]                  # pin edge, then 0.1 mm straight, then 45 degrees
+            m1, m2 = list(p), list(q)
+            m1[1 - k] = e + s * 0.1
+            m2[1 - k] = e + s * (0.1 + d)
+            path += [tuple(m1), tuple(m2)]
+        path.append(tuple(q))
+        path = DECAP_PATHS.get(cap, path)
+        for u, v in zip(path, path[1:]):
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(pt(*u)); t.SetEnd(pt(*v)); t.SetWidth(mm(w)); t.SetLayer(pcbnew.F_Cu)
+            t.SetNet(net_items[net]); t.SetLocked(True)
+            board.Add(t)
+
+
+def hide_pins(board, footprints, net_items):
+    """The router must reach the capacitor, not the IC pin: the pins of DECAPS lose their net while it runs, and their
+    tracks become keep-outs.  show_pins puts both back."""
+    rules = []
+    for x0, y0, x1, y1 in ANALOG_KEEPOUT:
+        z = pcbnew.ZONE(board)
+        z.SetIsRuleArea(True); z.SetLayer(pcbnew.F_Cu)
+        z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(False)
+        o = z.Outline(); o.NewOutline()
+        for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+            o.Append(mm(x + OX), mm(y + OY))
+        board.Add(z)
+        rules.append(z)
+    for cap, (ic, pin, *_) in DECAPS.items():
+        a, c = pad_box(footprints[ic], pin), pad_box(footprints[cap], '1')
+        name = next(p for p in footprints[ic].Pads() if p.GetNumber() == pin).GetNetname()
+
+        def inside(p, b):
+            return b[0] - 0.01 <= p[0] <= b[2] + 0.01 and b[1] - 0.01 <= p[1] <= b[3] + 0.01
+        lo = [min(a[k], c[k]) - 0.01 for k in (0, 1)]
+        hi = [max(a[k], c[k]) + 0.01 for k in (2, 3)]
+        gone = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T and t.IsLocked() and t.GetNetname() == name
+                and all(inside(to_board(q), (*lo, *hi)) for q in (t.GetStart(), t.GetEnd()))]
+        assert gone, (cap, ic, pin)
+        # no other track between capacitor and pin: a gap up to 0.6 mm is too narrow for one anyway; a keep-out must stay
+        # clear of the pads, a pad that touches one cannot be routed at all
+        k = 0 if max(c[0] - a[2], a[0] - c[2]) > max(c[1] - a[3], a[1] - c[3]) else 1
+        g0, g1 = min(a[k + 2], c[k + 2]), max(a[k], c[k])
+        if g1 - g0 > 0.6:
+            q = [to_board(v) for u in gone for v in (u.GetStart(), u.GetEnd())]
+            side = (a[1 - k] + a[3 - k]) / 2 if len(gone) == 1 else sum(v[1 - k] for v in q) / len(q)
+            lo2, hi2 = [0, 0], [0, 0]
+            lo2[k], hi2[k] = (g0 + g1) / 2 - 0.05, (g0 + g1) / 2 + 0.05
+            lo2[1 - k], hi2[1 - k] = side - 0.1, side + 0.1
+            z = pcbnew.ZONE(board)
+            z.SetIsRuleArea(True); z.SetLayer(pcbnew.F_Cu)
+            z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowPads(False)
+            z.SetDoNotAllowFootprints(False); z.SetDoNotAllowZoneFills(False)
+            o = z.Outline(); o.NewOutline()
+            for x, y in ((lo2[0], lo2[1]), (hi2[0], lo2[1]), (hi2[0], hi2[1]), (lo2[0], hi2[1])):
+                o.Append(mm(x + OX), mm(y + OY))
+            board.Add(z)
+            rules.append(z)
+        for t in gone:
+            board.Delete(t)
+        for p in footprints[ic].Pads():
+            if p.GetNumber() == pin:
+                p.SetNetCode(0)
+    return rules
+
+
+def show_pins(board, footprints, net_items, pad_net, rules, wide=False):
+    for z in rules:
+        board.Delete(z)
+    for cap, (ic, pin, *_) in DECAPS.items():
+        for p in footprints[ic].Pads():
+            if p.GetNumber() == pin:
+                p.SetNet(net_items[pad_net[(ic, pin)]])
+    decap_tracks(board, footprints, net_items, pad_net, wide)
+
+
 def place(board, footprints, nets, pad_net, part_nets):
     for ref, (x, y, rot) in PLACE.items():
         put(footprints[ref], x, y, rot)
@@ -356,6 +566,9 @@ def place(board, footprints, nets, pad_net, part_nets):
 
     for rect in RESERVED:
         placer.mark(rect)
+    for ref in place_decaps(footprints):
+        PLACE[ref] = (*to_board(footprints[ref].GetPosition()), footprints[ref].GetOrientationDegrees())
+        placer.mark(courtyard(footprints[ref]), 0.1)
 
     spos = schematic_positions()
     placed = set(PLACE)
@@ -418,6 +631,24 @@ def place(board, footprints, nets, pad_net, part_nets):
         PLACE[ref] = (round(spot[0], 3), round(spot[1], 3), rot)
 
 
+def analog_pair(board, net_items):
+    pieces = [(net, a, b, 0.2) for paths in (ANALOG_PATHS, USB_PATHS) for net, path in paths.items()
+              for a, b in zip(path, path[1:])]
+    for net, path, w in FEEDS:
+        pieces += [(net, a, b, w) for a, b in zip(path, path[1:])]
+        via = pcbnew.PCB_VIA(board)
+        via.SetPosition(pt(*path[-1])); via.SetViaType(pcbnew.VIATYPE_THROUGH)
+        via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+        via.SetWidth(pcbnew.F_Cu, mm(VIA[0])); via.SetDrill(mm(VIA[1]))
+        via.SetNet(net_items[net]); via.SetLocked(True)
+        board.Add(via)
+    for net, a, b, width in pieces + [('GND', a, b, w) for a, b, w in ANALOG_GND]:
+        t = pcbnew.PCB_TRACK(board)
+        t.SetStart(pt(*a)); t.SetEnd(pt(*b)); t.SetWidth(mm(width)); t.SetLayer(pcbnew.F_Cu)
+        t.SetNet(net_items[net]); t.SetLocked(True)
+        board.Add(t)
+
+
 def ground_vias(board, footprints, pad_net, net_items):
     """A short stub and a via into the In1 plane next to the ground pads of the simple parts (locked, so
     Freerouting keeps them); the fine pitch QFP pins are left to Freerouting.  Returns the number of vias."""
@@ -429,7 +660,14 @@ def ground_vias(board, footprints, pad_net, net_items):
             boxes.append((pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
                           pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY,
                           pad_net.get((ref, pad.GetNumber()))))
-    vias = []
+    vias = [path[-1] for _, path, _ in FEEDS]
+    hand = [(n, q, 0.1) for paths in (ANALOG_PATHS, USB_PATHS) for n, q in paths.items()] + [(n, q, w / 2) for n, q, w in FEEDS]
+    for n, path, r in hand:                          # the tracks laid by hand, as a chain of small boxes
+        for a, c in zip(path, path[1:]):
+            k = max(1, int(math.dist(a, c) / 0.1))
+            for i in range(k + 1):
+                x, y = a[0] + (c[0] - a[0]) * i / k, a[1] + (c[1] - a[1]) * i / k
+                boxes.append((x - r, y - r, x + r, y + r, n))
 
     def box_dist(px, py, b):
         dx = max(b[0] - px, 0, px - b[2]); dy = max(b[1] - py, 0, py - b[3])
@@ -507,7 +745,7 @@ def ground_vias(board, footprints, pad_net, net_items):
                         break
                 if done:
                     break
-    return len(vias)
+    return len(vias) - len(FEEDS)
 
 
 def outline_points(n=24):
@@ -597,17 +835,19 @@ def silk(board, footprints):
         if ref == 'J7':
             text(board, label, 96.0, 38.0, 1.0)
             footprints[ref].Reference().SetVisible(False)
+        elif ref == 'JP3':                      # above it is the screw hole
+            text(board, label, x1 + 1.7, 10.2, 0.9)
         elif ref == 'J5':
-            text(board, label, (x0 + x1) / 2, y1 + 0.9, 0.9)
+            text(board, label, (x0 + x1) / 2, y0 - 0.9, 0.9)
             footprints[ref].Reference().SetPosition(pt(x0 - 1.4, (y0 + y1) / 2))
         else:                                   # above the reference
             up = footprints[ref].Reference().GetBoundingBox()
             text(board, label, (x0 + x1) / 2, min(y0, pcbnew.ToMM(up.GetTop()) - OY) - 0.7, 0.9)
     text(board, 'FtdiDebugger  2026-12-27', 38.0, 2.0, 1.2)
-    text(board, 'USB', 1.8, 52.0, 1.0, 90)
-    text(board, 'ADC 12 / 37 V', 94.5, 15.3, 0.9)
-    text(board, '+', 88.6 + 0.6, 22.25, 1.0)
-    text(board, '-', 88.6 + 0.6, 19.75, 1.0)
+    text(board, 'USB', 2.4, 36.6, 0.9)
+    text(board, 'ADC 12 / 37 V', 94.5, 21.9, 0.9)
+    text(board, '+', 89.1, 19.9, 0.8)
+    text(board, '-', 89.1, 12.6, 0.8)
 
 
 # ============================================================================ Freerouting
@@ -866,8 +1106,14 @@ def finish(board, out):
     model = pcbnew.FP_3DMODEL()
     model.m_Filename = '${KIPRJMOD}/FtdiDebugger.3dshapes/Phoenix_PTSM-0,5-2-2.5-H-THR.step'
     j8.Models().clear(); j8.Models().push_back(model)
-    straighten(board, CLEARANCE, on_board, set(POWER_04) | set(POWER_03))
+    # the pins behind a capacitor stay foreign copper here too, else a widened supply touches them past the capacitor
+    footprints = {f.GetReference(): f for f in board.GetFootprints()}
+    pad_net = {(r, p.GetNumber()): p.GetNetname() for r, f in footprints.items() for p in f.Pads()}
+    net_items = {n: board.FindNet(n) for n in set(pad_net.values()) if n}
+    hidden = hide_pins(board, footprints, net_items)
+    straighten(board, CLEARANCE + 0.002, on_board, set(POWER_04) | set(POWER_03))
     widen_power(board)
+    show_pins(board, footprints, net_items, pad_net, hidden, True)
     net = board.FindNet('GND')
     planes = {z.GetLayer() for z in board.Zones() if not z.GetIsRuleArea()}
     for layer in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
@@ -889,6 +1135,9 @@ def finish(board, out):
     for tr in list(board.GetTracks()):                     # Freerouting leaves crumbs of a few micrometres (last: removing invalidates the pad list)
         if tr.Type() == pcbnew.PCB_TRACE_T and tr.GetLength() < mm(0.01):
             board.Remove(tr)
+    lost = tidy(board, lambda x, y: 0.3 < x - OX < W - 0.3 and 0.3 < y - OY < H - 0.3
+                and all(math.dist((x - OX, y - OY), c) > CORNER_R + 0.3 for c in CORNERS))
+    print('reference texts without a free place:', lost or 'none')
     pcbnew.SaveBoard(out, board)
     with open(os.path.splitext(out)[0] + '.kicad_dru', 'w', encoding='utf-8', newline='\n') as h:
         h.write(RULES)
@@ -908,14 +1157,19 @@ def main():
     # the In1 ground plane goes into the DSN (as Freerouting's plane), the other fills come after routing
     add_outline_and_zones(board, net_items, [(pcbnew.In1_Cu, 1)] + ([(pcbnew.In2_Cu, 1)] if PLANE_3V3 else []))
     print('ground vias:', ground_vias(board, footprints, pad_net, net_items), flush=True)
+    analog_pair(board, net_items)
+    decap_tracks(board, footprints, net_items, pad_net)
     silk(board, footprints)
     with open(os.path.splitext(out)[0] + '_placement.json', 'w') as h:
         json.dump({'board': [W, H], 'place': PLACE}, h, indent=1)
     if '--place-only' in sys.argv:
         pcbnew.SaveBoard(out, board)
         return print('placement written:', out)
+    hidden = hide_pins(board, footprints, net_items)
     if freeroute(board, work, nets, minutes):
         freeroute(board, work, nets, max(3, minutes // 2))     # a fresh run usually closes the last connections
+    show_pins(board, footprints, net_items, pad_net, hidden)
+    close(board, sys.modules[__name__])                       # what Freerouting left open
     pcbnew.SaveBoard(os.path.join(work, 'routed.kicad_pcb'), board)
     finish(board, out)
 

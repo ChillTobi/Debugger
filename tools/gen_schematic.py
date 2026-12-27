@@ -208,6 +208,7 @@ def block_ftdi():
     W(T(53.34, 200.66), T(58.42, 200.66))
     W(T(68.58, 200.66), T(81.28, 200.66), u.pin('5'))
     pwr('+5V', T(81.28, 200.66))
+    W((81.28, 129.54), (73.66, 129.54)); cap_down('C61', '100n', (73.66, 129.54))      # user, 2026-12-27
     flag(T(73.66, 200.66))
     # CC pull-downs
     two('Device:R', Rn(), '5k1', T(55.88, 220.98), T(66.04, 220.98), R0603, ref_at=(-2.0, -2.4), val_at=(2.6, -2.4))
@@ -222,7 +223,10 @@ def block_ftdi():
     W(u.pin('4'), f.pin('8'))                                            # DP
     # VREGIN = +3V3 (internal 1.8 V regulator), VREGOUT = +1V8 -> VCORE
     W(f.pin('50'), T(99.06, 203.2), T(99.06, 198.12)); pwr('+3V3', T(99.06, 198.12))
-    W(f.pin('49'), T(99.06, 208.28), T(99.06, 213.36)); pwr('+1V8', T(99.06, 213.36), 'down')
+    W(f.pin('49'), T(99.06, 208.28), T(99.06, 213.36))
+    # their capacitors drawn at the pins (user, 2026-12-27); the numbers C14 / C15 come from the row below
+    W((99.06, 124.46), (91.44, 124.46)); cap_down('C14', '100n', (91.44, 124.46))
+    W((99.06, 137.16), (93.98, 137.16)); pwr('+1V8', (93.98, 137.16), 'down'); cap_down('C15', '4u7', (99.06, 137.16), C0805)
     for n in ('12', '37', '64'):
         W(f.pin(n), (f.pin(n)[0], T(0, 190.5)[1]))
     W(T(129.54, 190.5), T(134.62, 190.5)); pwr('+1V8', T(132.08, 190.5))
@@ -318,8 +322,10 @@ def block_ftdi():
            [('+1V8', '100n', 'VCORE 12')], [('+1V8', '100n', '37')], [('+1V8', '100n', '64')], \
            [('+3V3', '100n', 'U4')]
     for k, ((net, value, note),) in enumerate(caps):
-        x = x0 + 12.7 * k
-        two('Device:C', Cn(), value, (x, yt), (x, yt + 10.16), C0805 if value == '4u7' else C0603)
+        x, ref = x0 + 12.7 * k, Cn()
+        if ref in ('C14', 'C15'):                       # drawn at pins 50 / 49
+            continue
+        two('Device:C', ref, value, (x, yt), (x, yt + 10.16), C0805 if value == '4u7' else C0603)
         pwr(net, (x, yt))
         pwr('GND', (x, yt + 10.16))
         s.text(note, x - 2.0, yt + 17.0, size=1.0)
@@ -651,7 +657,7 @@ def block_adc():
     pwr('GND', (213.36, 383.54))
     # inputs from the front end (block 8: J8, TVS, divider, range relay)
     W(u.pin('5'), (180.34, 363.22)); lab('AIN_P', (180.34, 363.22), 'left')
-    W(u.pin('6'), (180.34, 368.3)); lab('AIN_M', (180.34, 368.3), 'left')
+    W(u.pin('6'), (180.34, 368.3)); lab('AIN_N', (180.34, 368.3), 'left')
     # digital side
     nc(u.pin('13')); nc(u.pin('12'))
     two('Device:R', Rn(), '10k', u.pin('7'), (241.3, 360.68), R0603, ref_at=(-1.0, -2.4), val_at=(4.0, -2.4))
@@ -667,7 +673,7 @@ def block_adc():
     pwr('+3V3', (246.38, 381.0), 'down')
     s.text('Reference U22 REF5040: set INTREF_DIS = 1 (RANGE_SEL_REG bit 6),\n'
            'keep the range at +-3 x VREF (+-12.288 V)\n'
-           'inputs from the front end: AIN_P / AIN_M (1:1 or 1:3, relay K1)\n'
+           'inputs from the front end: AIN_P / AIN_N (1:1 or 1:3, relay K1)\n'
            'channel B in MPSSE mode: BD0 SCLK, BD1 SDI, BD2 SDO, BD3 CS\n'
            'pull-ups on CS / SDO: idle high, so UPDI and LA stay off', 158.0, 401.0, size=1.0)
 
@@ -724,7 +730,7 @@ def block_logic():
 
 # ====================================================================== 8  ADC input: protection, divider, range relay
 def block_adc_input():
-    """J8 (Phoenix PTSM 2.5 mm, was a BNC until 2026-12-27: pin 1 = centre, 2 = shield) -> TVS -> 20k series (= divider top) -> AIN_P; shield -> the same on AIN_M (TI: match the source
+    """J8 (Phoenix PTSM 2.5 mm, was a BNC until 2026-12-27: pin 1 = centre, 2 = shield) -> TVS -> 20k series (= divider top) -> AIN_P; shield -> the same on AIN_N (TI: match the source
     impedance on both inputs).  Relay K1 off (default): 10k from each node to GND -> 1:3 (about +-37 V).
     20k / 10k are the user's values, set in KiCad 2026-12-06 (were 10k / 4k99).
     K1 on (RANGE high): divider open -> 1:1 (+-12.288 V)."""
@@ -753,10 +759,17 @@ def block_adc_input():
     two('Device:R', Rn(), '20k', (55.88, yp), (66.04, yp), R0603)
     two('Device:R', Rn(), '20k', (55.88, ym), (66.04, ym), R0603)
     W((66.04, yp), (76.2, yp)); lab('AIN_P', (76.2, yp))
-    W((66.04, ym), (76.2, ym)); lab('AIN_M', (76.2, ym))
+    W((66.04, ym), (76.2, ym)); lab('AIN_N', (76.2, ym))
+    cap_down('C59', '1n', (73.66, yp)); cap_down('C60', '1n', (73.66, ym))     # user, 2026-12-27: at the ADC pins
+    # differential pair (user, 2026-12-27): KiCad pairs the names by _P / _N; the marks set the net class
+    lab('ADC_IN_P', (35.56, yp)); lab('ADC_IN_N', (25.4, ym))
+    for x in (50.8, 71.12):
+        for y in (yp, ym):
+            s.net_class('DIFF', (x, y))
     s.text('J8: 1 = AIN+, 2 = AIN-\n'
            'D4 / D5: J8 pin 1 / 2 to GND (SMBJ36CA)\n'
            'C56 / C57 10p: J8 pin 1 / 2 to GND\n'
+           'C59 / C60 1n: AIN_P / AIN_N to GND, at the ADC pins\n'
            '20k / 10k: 0.1 % thin film, 0603\n'
            'JP3 fitted: pin 2 on GND (single-ended);\n'
            'open: differential, pin 2 near GND', 18.0, 404.0, size=1.0)
@@ -767,8 +780,8 @@ def block_range_relay():
     x, y = 118.11, 355.6
     k = place('Relay:G6K-2', 'K1', 'G6K-2F-Y 5V', x, y, 90, fp='Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y',
               fields='none', ref_at=(-4.0, -20.3), val_at=(-4.0, -17.8))
-    # NC contacts (closed while the coil is off): AIN_P / AIN_M -> 10k -> GND = 1:3
-    W(k.pin('7'), (100.33, y - 7.62)); lab('AIN_M', (100.33, y - 7.62), 'left')
+    # NC contacts (closed while the coil is off): AIN_P / AIN_N -> 10k -> GND = 1:3
+    W(k.pin('7'), (100.33, y - 7.62)); lab('AIN_N', (100.33, y - 7.62), 'left')
     W(k.pin('2'), (100.33, y + 2.54)); lab('AIN_P', (100.33, y + 2.54), 'left')
     nc(k.pin('4')); nc(k.pin('5'))
     for pin in ('6', '3'):

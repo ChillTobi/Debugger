@@ -226,6 +226,15 @@ class Schematic:
             self.label(name, end, {'right': 0, 'left': 180, 'up': 90, 'down': 270}[side])
         return end
 
+    def net_class(self, name, pos):
+        """Net class directive (the round flag) on a wire."""
+        font = [S('effects'), [S('font'), [S('size'), 1.0, 1.0]], [S('justify'), S('left')]]
+        self.items.append([S('netclass_flag'), '', [S('length'), 2.54], [S('shape'), S('round')],
+                           [S('at'), r(pos[0]), r(pos[1]), 0],
+                           [S('effects'), [S('font'), [S('size'), 1.27, 1.27]], [S('justify'), S('left'), S('bottom')]],
+                           [S('uuid'), self.uid('class' + name)],
+                           [S('property'), 'Netclass', name, [S('at'), r(pos[0] + 1.0), r(pos[1] - 2.54), 0], font]])
+
     def nc(self, pos):
         self.items.append([S('no_connect'), [S('at'), r(pos[0]), r(pos[1])], [S('uuid'), self.uid('nc')]])
 
