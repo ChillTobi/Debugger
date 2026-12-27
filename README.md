@@ -245,11 +245,10 @@ transport select swd
   - Spacing 0.2 mm, signals 0.2 mm, copper 0.2 mm from the outline, vias 0.6 / 0.3 mm. GND vias connect fully, GND pads through thermal spokes.
   - Supplies are up to 1 mm wide. They get narrower at small pads and where neighbours leave no room (0.2 mm at the FT2232HL's pins).
 - **3D models:** the ones for J4 and J8 (`FtdiDebugger.3dshapes`) are simple bodies built from the data sheet dimensions. KiCad has none for these parts. J4's footprint is in `FtdiDebugger.pretty`, from Samtec's land pattern.
-- **How it was routed:** `tools/gen_pcb.py`: Freerouting 2.1, then the supplies are widened and the ground filled. Running it again does not give this exact board.
+- **How it was routed:** `tools/gen_pcb.py`: Freerouting 2.1, then every track is made to leave its pad straight (`tools/pad_exits.py`), the supplies are widened and the ground filled. One track (EEDATA to R8) was moved to In2 by a separate script. Running it again does not give this exact board.
 - **DRC:** 0 errors, 0 unconnected, schematic parity clean. Only silkscreen warnings remain (texts close to each other or to the edge).
 - **Not checked:**
   - The USB pair is routed as two ordinary tracks, with no 90 Ω impedance control. U2 to U1 is about 14 mm per line with 2 vias each.
-  - About a third of the tracks leave their pad at 45° instead of straight.
 - `FtdiDebugger.kicad_pcb.bak-before-outline`, `FtdiDebugger.kicad_pro.bak-before-outline`: the board (eleven TXU0101, square corners) and project file before 2026-12-08.
 - `FtdiDebugger.kicad_sch.bak-before-quad`, `FtdiDebugger.kicad_sym.bak-before-quad`: schematic and symbols with the eleven TXU0101.
 - `FtdiDebugger.kicad_pcb.bak-before-angled`: an older board with straight headers.
@@ -258,6 +257,7 @@ transport select swd
 ## Files
 
 - `tools/gen_pcb.py`: places and routes the board (KiCad's Python, Freerouting).
+- `tools/pad_exits.py`: straightens the pad exits after routing; `gen_pcb.py` runs it.
 - `FtdiDebugger.pretty`, `FtdiDebugger.3dshapes`, `fp-lib-table`: footprint of J4, 3D bodies of J4 and J8.
 - `tools/gen_library.py`: writes `FtdiDebugger.kicad_sym` (TXU0101, TXU0104 / TXU0204 / TXU0304, TPS2553, ADS8661W and the VTG / +5VA power symbols).
 - `tools/gen_schematic.py`: writes the schematic. The core `tools/sch_core.py` and `tools/sexpr.py` are copied from PowerControl.

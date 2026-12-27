@@ -20,6 +20,7 @@ import pcbnew
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sexpr import parse, S
+from pad_exits import straighten
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT = 'FtdiDebugger'
@@ -681,6 +682,14 @@ def freeroute(board, work, nets, minutes):
     return unrouted
 
 
+def on_board(p, r):
+    """Is a round spot (centre and radius in nanometres, board file coordinates) clear of the outline and the screw holes?"""
+    x, y, r = pcbnew.ToMM(int(p[0])) - OX, pcbnew.ToMM(int(p[1])) - OY, r / 1e6
+    return min(x, W - x, y, H - y) >= r + COPPER_EDGE + 0.005 \
+        and all(math.dist((x, y), c) >= CORNER_R + r + COPPER_EDGE + 0.005 for c in CORNERS) \
+        and all(math.dist((x, y), h) >= HOLE_KEEP + r for h in HOLES.values())
+
+
 # ============================================================================ supplies: as wide as the room allows
 def widen_power(board):
     """Supply tracks up to POWER_MAX: every straight track is cut into 0.5 mm steps, each step gets the largest
@@ -857,6 +866,7 @@ def finish(board, out):
     model = pcbnew.FP_3DMODEL()
     model.m_Filename = '${KIPRJMOD}/FtdiDebugger.3dshapes/Phoenix_PTSM-0,5-2-2.5-H-THR.step'
     j8.Models().clear(); j8.Models().push_back(model)
+    straighten(board, CLEARANCE, on_board, set(POWER_04) | set(POWER_03))
     widen_power(board)
     net = board.FindNet('GND')
     planes = {z.GetLayer() for z in board.Zones() if not z.GetIsRuleArea()}
