@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "FtdiDebugger")(type "KiCad")(uri "${KIPRJMOD}/FtdiDebugger.kicad_sym")(options "")(descr "FtdiDebugger project symbols"))
+)
