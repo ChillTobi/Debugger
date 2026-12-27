@@ -49,10 +49,9 @@ LED0603 = 'LED_SMD:LED_0603_1608Metric'
 LED3MM = 'LED_THT:LED_D3.0mm'          # wired 3 mm LEDs (user, 2026-12-08)
 # right-angle slide switches at the board's side edge (user, 2026-12-27)
 SW_SPDT_FP = 'Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q'
-SW_DPDT_FP = 'Button_Switch_THT:SW_CK_JS202011AQN_DPDT_Angled'
 IDC6 = 'Connector_IDC:IDC-Header_2x03_P2.54mm_Vertical'
 CORTEX_FP = PROJECT + ':Samtec_SHF-105-01-L-D-SM-LC_2x05_P1.27mm_Vertical'
-PTSM2_FP = 'TerminalBlock_Phoenix:TerminalBlock_Phoenix_PTSM-0,5-2-2.5-H-THR_1x02_P2.50mm_Horizontal'
+PTSM2_FP = PROJECT + ':Phoenix_PTSM-0,5-2-2.5-H-THR_1x02_P2.50mm_Horizontal'
 SOT236 = 'Package_TO_SOT_SMD:SOT-23-6'
 SOT235 = 'Package_TO_SOT_SMD:SOT-23-5'
 
@@ -552,19 +551,12 @@ def block_connectors():
     W(j.pin('3'), (510.54, j.pin('3')[1]), (510.54, j.pin('3')[1] + 2.54)); pwr('GND', (510.54, j.pin('3')[1] + 2.54))
     s.text('1 VTG, 2 UPDI, 3 GND', 525.0, 258.0, size=1.0)
     # J9 (Microchip 8-pin) removed 2026-12-27 (user)
-    # target supply (user, 2026-12-08: switches instead of JP1): SW1 C&K JS202011 DPDT, both poles in parallel
-    # (0.3 A at 6 V DC), selects 5 V or 3.3 V for U17; SW3 C&K OS102011 switches U17 EN (signal only)
-    j = place('Switch:SW_DPDT_x2', 'SW1', '5V / 3V3', 459.74, 302.26, fp=SW_DPDT_FP, fields='none', unit=1,
-              ref_at=(0, -5.5), val_at=(0, 5.5), mirror='y')
+    # target supply (user, 2026-12-08: switches instead of JP1): SW1 C&K SK-12D07-VG 4 NS PA (0.3 A at 30 V DC,
+    # non-shorting, fits the OS102011 footprint; since 2026-12-27, was a JS202011), selects 5 V or 3.3 V for U17; SW3 C&K OS102011 switches U17 EN (signal only)
+    j = place('Switch:SW_SPDT', 'SW1', '5V / 3V3', 459.74, 302.26, fp=SW_SPDT_FP, fields='none',
+              ref_at=(0, -5.5), val_at=(0, 5.5), mirror='y', extra={'MPN': 'SK-12D07-VG 4 NS PA'})
     W(j.pin('1'), (452.12, j.pin('1')[1]), (452.12, 292.1)); pwr('+5V', (452.12, 292.1))
     W(j.pin('3'), (447.04, j.pin('3')[1]), (447.04, 292.1)); pwr('+3V3', (447.04, 292.1))
-    j2 = place('Switch:SW_DPDT_x2', 'SW1', '5V / 3V3', 459.74, 325.12, fp=SW_DPDT_FP, fields='none', unit=2,
-               ref_at=(0, -5.5), val_at=(0, 5.5), mirror='y')
-    # the terminals run 1 2 3 / 6 5 4 around the switch: 6 is closed together with 1, 4 together with 3
-    # (fixed 2026-12-27: 4 was on +5V and 6 on +3V3, which shorted the two supplies)
-    W(j2.pin('4'), (452.12, j2.pin('4')[1]), (452.12, 317.5)); pwr('+3V3', (452.12, 317.5))
-    W(j2.pin('6'), (447.04, j2.pin('6')[1]), (447.04, 317.5)); pwr('+5V', (447.04, 317.5))
-    W(j2.pin('5'), (467.36, j2.pin('5')[1]), (467.36, 312.42))
     sw3 = place('Switch:SW_SPDT', 'SW3', 'Target on / off', 436.88, 332.74, fp=SW_SPDT_FP, fields='none',
                 ref_at=(0, -9.0), val_at=(0, -6.5), mirror='y')
     W(sw3.pin('1'), (429.26, sw3.pin('1')[1]), (429.26, 325.12)); pwr('+3V3', (429.26, 325.12))

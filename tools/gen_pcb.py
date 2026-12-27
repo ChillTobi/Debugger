@@ -35,10 +35,9 @@ JAR = os.environ.get('FREEROUTING_JAR', '')
 
 W, H = 100.0, 86.0                       # user: at most 100 x 100 mm
 OX, OY = 50.0, 50.0                      # position of the board on the sheet
-CORNER_R = 10.0                          # user, 2026-12-08: a quarter circle R10 cut out of every corner
-# user, 2026-12-08: the front (target side, x = W) holes at least 20 mm from the front edge;
-# the back holes just past the corner cut-outs.  25 mm since 2026-12-27: the line of target headers runs past them
-HOLES = {'H1': (15.0, 4.5), 'H2': (W - 25.0, 4.5), 'H3': (15.0, H - 4.5), 'H4': (W - 25.0, H - 4.5)}
+CORNER_R = 5.5                           # user, 2026-12-27: a quarter circle R5.5 cut out of every corner (was R10)
+# user, 2026-12-27: close to the corners, symmetric around the board centre
+HOLES = {'H1': (9.0, 4.5), 'H2': (W - 9.0, 4.5), 'H3': (9.0, H - 4.5), 'H4': (W - 9.0, H - 4.5)}
 CORNERS = ((0.0, 0.0), (W, 0.0), (W, H), (0.0, H))
 HOLE_FP = 'MountingHole:MountingHole_3.2mm_M3_Pad'
 HOLE_KEEP = 3.6                          # copper of other nets: 2 mm from the edge of the 3.2 mm hole
@@ -49,7 +48,7 @@ COPPER_EDGE = 0.2
 PLACE = {
     # back edge (x = 0): USB-C in the middle (mouth flush with the edge: its "PCB Edge" mark lies 3.67 mm in
     # front of the origin), D1 / D2 (3 mm THT) above it at the edge (user, 2026-12-08)
-    'J1': (3.67, 43.0, 270),
+    'J1': (2.67, 43.0, 270),
     'D1': (2.6, 33.0, 90), 'D2': (2.6, 27.5, 90),
     # the other 3 mm THT LEDs below the USB-C at the back edge (D3 VTG, D9 RX, D10 TX): visible from the back,
     # and their through-hole pads stay out of the FT2232H's fan-out
@@ -61,23 +60,26 @@ PLACE = {
     'U3': (12.0, 62.0, 0),               # LP38690 (TO-252)
     # front edge: ADC terminal (replaces the BNC, user 2026-12-27): wire side flush with the edge (2.8 mm in front of
     # the pins); LA header 14 mm away from it, plastic body flush with the edge, pins outside
-    'J8': (W - 2.8, 17.9, 90),
+    'J8': (W - 1.2, 17.9, 90),
     # the analog input is a differential pair laid out in line (user 2026-12-27): J8, 10p, TVS, JP3, 20k, relay, ADC; both
     # tracks run through the pads, no side branches (ANALOG_PATHS). C56 / C57 face each other with their GND pads; D5 and
     # D4 side by side, GND pads down on the same level, the plus track passes under D5 (ANALOG_GND joins the GND pads)
-    'C57': (88.4, 14.575, 270), 'C56': (88.4, 17.725, 90), 'D5': (85.0, 16.45, 270), 'D4': (80.3, 16.45, 90),
+    'C57': (90.0, 14.575, 270), 'C56': (90.0, 17.725, 90), 'D5': (86.6, 16.45, 270), 'D4': (81.9, 16.45, 90),
     'JP3': (76.15, 12.7, 180), 'R35': (72.75, 12.7, 180), 'R34': (72.75, 14.3, 180),
     # 1n at the ADC pins 5 / 6 (user 2026-12-27): signal pads facing each other, the pair runs through them
     'C59': (52.2, 9.0, 0), 'C60': (49.1, 9.0, 180),
     # supplies of the ADC: 100n directly at pins 16 / 14, 10u behind them
     'C46': (51.6, 17.4, 270), 'C48': (49.2, 17.4, 270), 'C44': (53.75, 17.9, 270), 'C47': (47.1, 17.9, 270),
-    'J7': (W - 4.04, 40.9, 0),
+    'J7': (W - 7.54, 31.9, 0),
+    # kept where they were routed when the holes and J1 moved (2026-12-27)
+    'D8': (68.25, 5.75, 0), 'R38': (69, 2.5, 0), 'Q1': (62.75, 4, 0), 'R24': (9.75, 54.75, 90), 'R47': (12.5, 56.0, -90), 'R2': (12.25, 50.5, 0),
+    'R3': (15.75, 48.5, 270), 'C3': (12.25, 47.75, 0), 'FB1': (7.25, 51.25, 180),
+    'R39': (89.85, 32.25, 270), 'R40': (89.85, 36.5, 270), 'R41': (89.85, 40.75, 270), 'R42': (89.85, 45.0, 270),
     # target headers, upright, all in the lower half so that the JTAG lines stay away from the analog input: UPDI, ISP and
     # AVR JTAG in one line (axis x = 84), Cortex to the right of AVR JTAG below the LA header (user 2026-12-27)
-    'J5': (84.0, 27.5, 0), 'J4': (94.5, 68.2, 0), 'J3': (82.73, 44.1, 0), 'J2': (82.73, 67.2, 0),
-    # right-angle slide switches at the bottom side edge, lever outside (user 2026-12-27): SW2, SW3 flush with the
-    # edge, SW1 0.75 mm behind it (its second pin row lies 0.35 mm behind its front)
-    'SW1': (34.5, H - 4.4, 0), 'SW3': (48.5, H - 2.2, 0), 'SW2': (63.0, H - 2.2, 0),
+    'J5': (95.0, 50.0, 0), 'J4': (94.5, 68.2, 0), 'J3': (82.73, 38.1, 0), 'J2': (82.73, 61.2, 0),
+    # right-angle slide switches at the bottom side edge, lever outside (user 2026-12-27), flush with the edge
+    'SW1': (35.0, H - 2.2, 0), 'SW3': (48.5, H - 2.2, 0), 'SW2': (63.0, H - 2.2, 0),
     # ADC (AIN towards the front end on the right, SPI towards the FT2232H on the left)
     'U21': (50.0, 13.0, 180),
     'U22': (58.6, 23.0, 90),              # reference: output side (pins 5 ... 8) towards U21, not across the pair
@@ -140,19 +142,19 @@ HINT = {
     'R36': ('K1', '6'), 'R37': ('K1', '3'), 'D8': ('K1', '8'), 'Q1': ('K1', '8'), 'R38': ('K1', '8'),
 }
 # no small parts here: the line of target headers (room for the plugs), the texts at J8 and J7
-RESERVED = ((13.9, 35.0, 15.5, 42.4), (13.4, 43.5, 17.6, 44.6), (14.4, 40.5, 17.6, 43.4), (70.3, 11.8, 77.0, 15.2), (77.0, 11.8, 92.0, 20.4), (54.9, 6.6, 61.0, 13.4), (47.0, 6.6, 56.5, 10.4), (78.8, 23.5, 89.2, H), (89.2, 57.5, W, 76.5), (89.5, 20.8, W, 22.9), (93.5, 36.8, 99.6, 38.9))
+RESERVED = ((13.9, 35.0, 15.5, 42.4), (13.4, 43.5, 17.6, 44.6), (14.4, 40.5, 17.6, 43.4), (70.3, 11.8, 77.0, 15.2), (77.0, 11.8, 92.0, 20.4), (54.9, 6.6, 61.0, 13.4), (47.0, 6.6, 56.5, 10.4), (78.8, 23.5, 89.2, H), (89.2, 57.5, W, 76.5), (89.5, 20.8, W, 24.0), (93.9, 28.0, W, 43.9))
 # the analog pair, F.Cu 0.2 mm, laid by hand and locked: from pad to pad in line, 0.25 mm apart from K1 to U21
 ANALOG_PATHS = {
-    '/ADC_IN_N': [(97.2, 15.4), (92.2, 15.4), (90.6, 15.4), (89.0, 13.8), (88.4, 13.8), (85.0, 13.8), (83.5, 13.8),
-                  (82.4, 12.7), (76.15, 12.7), (73.575, 12.7)],
-    '/ADC_IN_P': [(97.2, 17.9), (92.2, 17.9), (90.2, 17.9), (89.6, 18.5), (88.4, 18.5), (87.8, 18.5), (85.75, 16.45),
-                  (83.7, 16.45), (81.55, 14.3), (80.3, 14.3), (73.575, 14.3)],
+    '/ADC_IN_N': [(98.8, 15.4), (93.8, 15.4), (92.2, 15.4), (90.6, 13.8), (90.0, 13.8), (86.6, 13.8), (85.1, 13.8),
+                  (84.0, 12.7), (76.15, 12.7), (73.575, 12.7)],
+    '/ADC_IN_P': [(98.8, 17.9), (93.8, 17.9), (91.8, 17.9), (91.2, 18.5), (90.0, 18.5), (89.4, 18.5), (87.35, 16.45),
+                  (85.3, 16.45), (83.15, 14.3), (81.9, 14.3), (73.575, 14.3)],
     '/AIN_N': [(71.925, 12.7), (69.1, 12.7), (67.1, 12.7), (66.65, 12.25), (63.6, 12.25), (63.35, 12.0), (60.836, 12.0),
                (55.986, 7.15), (50.45, 7.15), (50.1, 7.5), (50.1, 9.0), (50.1, 9.85), (50.325, 10.075), (50.325, 11.04)],
     '/AIN_P': [(71.925, 14.3), (71.5, 14.3), (71.0, 13.8), (67.6, 13.8), (66.5, 12.7), (62.1, 12.7), (60.9, 12.7),
                (55.8, 7.6), (51.55, 7.6), (51.2, 7.95), (51.2, 9.0), (51.2, 9.85), (50.975, 10.075), (50.975, 11.04)],
 }
-ANALOG_GND = (((88.4, 15.35), (88.4, 16.95), 0.8), ((85.0, 18.6), (80.3, 18.6), 1.0))      # C57 - C56, D5 - D4
+ANALOG_GND = (((90.0, 15.35), (90.0, 16.95), 0.8), ((86.6, 18.6), (81.9, 18.6), 1.0))      # C57 - C56, D5 - D4
 # USB D+ / D- between U2 and U1, side by side on F.Cu without a via; D+ goes round C61.  With them the two supplies
 # they would lock in: C4 and C61 get theirs through a via of their own.
 USB_PATHS = {
@@ -168,7 +170,7 @@ ORDER_FIRST = ('C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C
                'FB2', 'FB3', 'C8', 'C9', 'R4', 'R5')
 
 POWER_MAX = 1.0                          # user's general rule: supplies 1 mm wide, where there is room (widen_power)
-POWER_04 = ('+5V', 'VTG', '+5VA', 'Net-(C3-Pad1)', 'Net-(SW1A-B)')          # 0.4 mm
+POWER_04 = ('+5V', 'VTG', '+5VA', 'Net-(C3-Pad1)', 'Net-(SW1-B)')          # 0.4 mm
 POWER_03 = ('+3V3', '+1V8', 'Net-(U1-VPLL)', 'Net-(U1-VPHY)', 'Net-(SW2-B)', 'GND')   # 0.3 mm
 CLEARANCE = 0.2                          # user's general rule (2026-12-23)
 VIA = (0.6, 0.3)
@@ -833,7 +835,7 @@ def silk(board, footprints):
     for ref, label in SILK.items():
         x0, y0, x1, y1 = courtyard(footprints[ref])
         if ref == 'J7':
-            text(board, label, 96.0, 38.0, 1.0)
+            text(board, label, 93.8, 29.0, 1.0)
             footprints[ref].Reference().SetVisible(False)
         elif ref == 'JP3':                      # above it is the screw hole
             text(board, label, x1 + 1.7, 10.2, 0.9)
@@ -845,9 +847,9 @@ def silk(board, footprints):
             text(board, label, (x0 + x1) / 2, min(y0, pcbnew.ToMM(up.GetTop()) - OY) - 0.7, 0.9)
     text(board, 'FtdiDebugger  2026-12-27', 38.0, 2.0, 1.2)
     text(board, 'USB', 2.4, 36.6, 0.9)
-    text(board, 'ADC 12 / 37 V', 94.5, 21.9, 0.9)
-    text(board, '+', 89.1, 19.9, 0.8)
-    text(board, '-', 89.1, 12.6, 0.8)
+    text(board, 'ADC 12 / 37 V', 94.5, 23.4, 0.9)
+    text(board, '+', 90.7, 19.9, 0.8)
+    text(board, '-', 90.7, 12.6, 0.8)
 
 
 # ============================================================================ Freerouting
@@ -1102,10 +1104,6 @@ RULES = """(version 1)
 
 def finish(board, out):
     """Widen the supplies, ground fills on F / In2 / B, rule file next to the board."""
-    j8 = board.FindFootprintByReference('J8')              # KiCad has no 3D body for the PTSM
-    model = pcbnew.FP_3DMODEL()
-    model.m_Filename = '${KIPRJMOD}/FtdiDebugger.3dshapes/Phoenix_PTSM-0,5-2-2.5-H-THR.step'
-    j8.Models().clear(); j8.Models().push_back(model)
     # the pins behind a capacitor stay foreign copper here too, else a widened supply touches them past the capacitor
     footprints = {f.GetReference(): f for f in board.GetFootprints()}
     pad_net = {(r, p.GetNumber()): p.GetNetname() for r, f in footprints.items() for p in f.Pads()}

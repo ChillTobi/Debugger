@@ -594,7 +594,7 @@
       },
       {
         "netclass": "Power04",
-        "pattern": "Net-(SW1A-B)"
+        "pattern": "Net-(SW1-B)"
       },
       {
         "netclass": "Power03",

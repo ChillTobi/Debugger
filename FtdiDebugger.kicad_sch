@@ -11483,266 +11483,6 @@
 				)
 			)
 		)
-		(symbol "Switch:SW_DPDT_x2"
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(embedded_fonts no)
-			(property "Reference" "SW"
-				(at 0 5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SW_DPDT_x2"
-				(at 0 -5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Switch, dual pole double throw, separate symbols"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "switch dual-pole double-throw DPDT spdt ON-ON"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "SW*DPDT*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "SW_DPDT_x2_0_0"
-				(circle
-					(center -2.032 0)
-					(radius 0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 2.032 -2.54)
-					(radius 0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SW_DPDT_x2_0_1"
-				(rectangle
-					(start -3.175 3.81)
-					(end 3.175 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.524 0.254)
-						(xy 1.5748 2.286)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 2.032 2.54)
-					(radius 0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SW_DPDT_x2_1_1"
-				(pin passive line
-					(at 5.08 2.54 180)
-					(length 2.54)
-					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 0 0)
-					(length 2.54)
-					(name "B"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -2.54 180)
-					(length 2.54)
-					(name "C"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "SW_DPDT_x2_2_1"
-				(pin passive line
-					(at 5.08 2.54 180)
-					(length 2.54)
-					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 0 0)
-					(length 2.54)
-					(name "B"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -2.54 180)
-					(length 2.54)
-					(name "C"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-		)
 		(symbol "Switch:SW_SPDT"
 			(pin_names
 				(offset 0)
@@ -12379,7 +12119,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PTSM-0,5-2-2.5-H-THR_1x02_P2.50mm_Horizontal"
+		(property "Footprint" "FtdiDebugger:Phoenix_PTSM-0,5-2-2.5-H-THR_1x02_P2.50mm_Horizontal"
 			(at 17.78 342.9 0)
 			(hide yes)
 			(effects
@@ -15137,12 +14877,6 @@
 		(uuid "8f384058-ac33-486a-8093-f661b1dacf28")
 	)
 	(junction
-		(at 467.36 312.42)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "22baa750-9f74-4221-b167-3877101130ec")
-	)
-	(junction
 		(at 469.9 312.42)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -15418,72 +15152,6 @@
 			(type default)
 		)
 		(uuid "1e4fea37-d749-422c-a673-76c558f5542f")
-	)
-	(wire
-		(pts
-			(xy 454.66 322.58)
-			(xy 452.12 322.58)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "977854ec-0ef2-47a4-bad1-22a80d61419b")
-	)
-	(wire
-		(pts
-			(xy 452.12 322.58)
-			(xy 452.12 317.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f2faf7e3-30ee-48c2-8e62-0f0b02a5e991")
-	)
-	(wire
-		(pts
-			(xy 454.66 327.66)
-			(xy 447.04 327.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "19a6367a-03fd-47f5-8153-79e4632f58df")
-	)
-	(wire
-		(pts
-			(xy 447.04 327.66)
-			(xy 447.04 317.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "edf76f33-23e0-466b-aad4-5b36ef0811de")
-	)
-	(wire
-		(pts
-			(xy 464.82 325.12)
-			(xy 467.36 325.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f81b8504-de16-4221-914e-0eca2f9cf4d5")
-	)
-	(wire
-		(pts
-			(xy 467.36 325.12)
-			(xy 467.36 312.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bdbccfa9-b2ff-4baa-a7b2-29c0b23dd4db")
 	)
 	(wire
 		(pts
@@ -16719,7 +16387,7 @@
 		(uuid "8447d53a-764c-4a65-aad2-f684b49842dd")
 	)
 	(symbol
-		(lib_id "Switch:SW_DPDT_x2")
+		(lib_id "Switch:SW_SPDT")
 		(at 459.74 302.26 0)
 		(mirror y)
 		(unit 1)
@@ -16744,7 +16412,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_CK_JS202011AQN_DPDT_Angled"
+		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q"
 			(at 459.74 302.26 0)
 			(hide yes)
 			(effects
@@ -16762,7 +16430,16 @@
 				)
 			)
 		)
-		(property "Description" "Switch, dual pole double throw, separate symbols"
+		(property "Description" "Switch, single pole double throw"
+			(at 459.74 302.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SK-12D07-VG 4 NS PA"
 			(at 459.74 302.26 0)
 			(hide yes)
 			(effects
@@ -16914,207 +16591,6 @@
 			(project "FtdiDebugger"
 				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
 					(reference "#PWR328")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Switch:SW_DPDT_x2")
-		(at 459.74 325.12 0)
-		(mirror y)
-		(unit 2)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "03569506-6155-4fee-83c4-c10c53f53a55")
-		(property "Reference" "SW1"
-			(at 459.74 319.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "5V / 3V3"
-			(at 459.74 330.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Button_Switch_THT:SW_CK_JS202011AQN_DPDT_Angled"
-			(at 459.74 325.12 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 459.74 325.12 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Switch, dual pole double throw, separate symbols"
-			(at 459.74 325.12 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "4"
-			(uuid "7b5daf72-0903-4ee0-ace0-bb2ca5e09c10")
-		)
-		(pin "5"
-			(uuid "edfd59b4-5f3f-4247-bb32-9e617c71d841")
-		)
-		(pin "6"
-			(uuid "4587ff22-5dd9-49e7-b3fd-873feabe7e75")
-		)
-		(instances
-			(project "FtdiDebugger"
-				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
-					(reference "SW1")
-					(unit 2)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 452.12 317.5 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "19ecb893-935b-4663-90cf-1de665f022e7")
-		(property "Reference" "#PWR329"
-			(at 452.12 317.5 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 452.12 313.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 452.12 317.5 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 452.12 317.5 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3V3\""
-			(at 452.12 317.5 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "c4661c7b-85f9-4294-83d8-8255bcedc12f")
-		)
-		(instances
-			(project "FtdiDebugger"
-				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
-					(reference "#PWR329")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 447.04 317.5 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "112c2ea5-d98f-478d-9dda-bd722c7b8156")
-		(property "Reference" "#PWR330"
-			(at 447.04 317.5 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 447.04 313.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 447.04 317.5 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 447.04 317.5 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 447.04 317.5 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "199d3c9b-539a-42b7-a1d3-251060c782ad")
-		)
-		(instances
-			(project "FtdiDebugger"
-				(path "/f428ccd2-d83c-5542-bd90-3eb9537513b4"
-					(reference "#PWR330")
 					(unit 1)
 				)
 			)

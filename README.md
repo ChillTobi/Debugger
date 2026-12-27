@@ -46,8 +46,8 @@ Channel B does one of the three (UPDI, ADC, logic analyzer) at a time; the softw
   - J5: UPDI 3-pin (1 VTG, 2 UPDI, 3 GND)
   - The Microchip 8-pin header J9 was removed on 2026-12-27, and with it PIC programming. U7 stays: it also drives TPI, on J3.
 - **Target supply** (slide switches since 2026-12-08):
-  - SW1 (C&K JS202011AQN, right angle, DPDT, both poles in parallel) picks 5 V or 3.3 V for U17's input. Its rating is 0.3 A at 6 V DC, above U17's 0.24 A limit. The small OS-series slide switches are only rated 0.1 A, which is why a single 3-position switch was not used.
-    - The terminals run 1 2 3 / 6 5 4 around the switch, so 1 closes together with 6, and 3 with 4. Pins 1 and 6 are on +5V, 3 and 4 on +3V3. **Before 2026-12-27 pins 4 and 6 were the wrong way round, which shorted +5V to +3V3 through the switch. Do not build an older revision.**
+  - SW1 (C&K SK-12D07-VG 4 NS PA, right angle, SPDT, non-shorting) picks 5 V or 3.3 V for U17's input. Its rating is 0.3 A at 30 V DC, above U17's 0.24 A limit. It has the same body, pins and 4 mm lever as SW2 and SW3 (OS102011MA1Q) and uses their footprint. **Do not fit an OS102011 here:** it is only rated 0.1 A. Do not use a shorting type either: it would connect +5V to +3V3 while switching.
+    - Until 2026-12-27 SW1 was a C&K JS202011AQN (DPDT). **In commit a7b368e and older its pins 4 and 6 were the wrong way round, which shorted +5V to +3V3 through the switch. Do not build those revisions.**
   - SW3 (C&K OS102011MA1Q, right angle, SPDT) switches U17's EN pin (net TGT_ON): +3V3 = target supply on, GND = off. It carries no load current. With SW3 off, the target supplies itself and VTG is only sensed.
   - Both go through the electronic fuse U17 (TPS2553). R28 = 130k sets the limit to 0.18–0.24 A.
   - On overload it holds the current at the limit, switches off when it gets too hot, and restarts by itself.
@@ -229,14 +229,15 @@ transport select swd
 ## PCB
 
 `FtdiDebugger.kicad_pcb`, 100 × 86 mm, 4 layers, all parts on the top side. Placed and routed again on 2026-12-27.
-- **Outline:** a 100 × 86 mm rectangle with a concave quarter circle R10 cut out of every corner (centred on the corner).
-- **Mounting:** 4 × M3 (H1–H4), plated, with 2 mm copper clearance around each hole. Back holes at x 15, front holes at x 75; all at y 4.5 / 81.5.
+- **Outline:** a 100 × 86 mm rectangle with a concave quarter circle R5.5 cut out of every corner (centred on the corner).
+- **Mounting:** 4 × M3 (H1–H4), plated, with 2 mm copper clearance around each hole. All four are 9 mm from the back or front edge and 4.5 mm from the side (x 9 / 91, y 4.5 / 81.5), so they are symmetric around the centre of the board.
 - **Layers:** F.Cu signals. In1.Cu is a solid ground plane. In2.Cu and B.Cu carry signals and supplies. Free copper on F, In2 and B is filled with ground.
-- **Back edge (x = 0):** USB-C J1 in the middle (y 43), mouth flush with the edge. LEDs at the edge: D1 (+3V3) and D2 (activity) above it, D3 (VTG), D9 (RX) and D10 (TX) below it.
+- **Case:** planned with 3 mm walls. J1, J7 and J8 reach into the wall; the figures below assume that the wall touches the board edge. The case in `Mechanical` has 0.3 mm of play there, so everything sits 0.3 mm deeper.
+- **Back edge (x = 0):** USB-C J1 in the middle (y 43), mouth 1 mm past the edge. With a 3 mm wall it is 2 mm behind the outside, so the opening must be large enough for the body of the plug. LEDs at the edge: D1 (+3V3) and D2 (activity) above it, D3 (VTG), D9 (RX) and D10 (TX) below it.
 - **Front edge (x = 100):**
-  - ADC terminal J8 near the top corner. The wire side is flush with the edge. + is the lower pin, − the upper one; both are marked.
-  - LA header J7 at y 46, the only right-angle pin header. Its pins stick out about 6 mm.
-- **Target headers:** upright, all below the analog corner, so no target signal crosses it: J5 UPDI, J3 ISP and J2 JTAG in one line at x 84, J4 Cortex to the right of J2, below the LA header.
+  - ADC terminal J8 near the top corner. The wire side is 1.6 mm past the edge; that is the limit, because its front pads are 0.3 mm from the edge. The case wall is thinner around it. + is the lower pin, − the upper one; both are marked.
+  - LA header J7 at y 37 (moved 9 mm up on 2026-12-27), about 10 mm from the ADC terminal; the only right-angle pin header. Its pins end 2.5 mm past the edge, 0.5 mm inside the outer face of a 3 mm wall, so the plug goes through the wall opening. R39–R42 sit between J3 and J7; keep the board between J7's body and the edge free for the plug.
+- **Target headers:** upright, all below the analog corner, so no target signal crosses it: J3 ISP and J2 JTAG in one line at x 84, to the right of them J5 UPDI and J4 Cortex below the LA header. J5 moved there from above J3 on 2026-12-27: its data pin is on T_TDO, so the branch is shorter, and VTG and T_TDO no longer run towards the analog corner.
 - **Analog input:** J8, C56 / C57, D5, D4, JP3, R34 / R35, K1 and U21 sit in line. Both tracks run from pad to pad on F.Cu, without branches or vias, and side by side (0.25 mm) from K1 on. They are laid by hand (`ANALOG_PATHS` in `gen_pcb.py`), and no other F.Cu track crosses them.
 - **USB pair:** U2 to U1 side by side on F.Cu without vias, D+ around C61. No 90 Ω impedance control.
 - **Decoupling:** every 100n sits 0.55 to 0.8 mm from its supply pin. The supply reaches the capacitor pad first, then the pin.
@@ -244,18 +245,39 @@ transport select swd
   - SW1, target supply: left 5 V, right 3.3 V
   - SW3, target supply: left on, right off
   - SW2, logic analyzer level: left VTG, right 3.3 V
-  - These sides assume the lever closes the contact on its own side. C&K's data sheet could not be downloaded, so check it with a meter.
-  - The SW3 and SW2 levers stand 4 mm past the edge, SW1's only about 1.25 mm: its lever is shorter, and its rear pins need room to the edge.
+  - These sides assume the lever closes the contact on its own side. The C&K data sheet drawing for the SK series (SW1) suggests that. The OS data sheet (SW2, SW3) could not be downloaded, so check with a meter.
+  - All three bodies are flush with the edge, and all three levers stand 4 mm past it.
 - **Rules** (general design rules, also in `FtdiDebugger.kicad_dru`):
   - Spacing 0.2 mm, signals 0.2 mm, copper 0.2 mm from the outline, vias 0.6 / 0.3 mm. GND vias connect fully, GND pads through thermal spokes.
   - Supplies are up to 1 mm wide. They get narrower at small pads and where neighbours leave no room (0.2 mm at the FT2232HL's pins).
-- **3D models:** the ones for J4 and J8 (`FtdiDebugger.3dshapes`) are simple bodies built from the data sheet dimensions. KiCad has none for these parts. J4's footprint is in `FtdiDebugger.pretty`, from Samtec's land pattern.
+- **3D models and footprints made for this project** (`FtdiDebugger.3dshapes`, `FtdiDebugger.pretty`), because KiCad has none or a wrong one:
+  - J8: body modelled from the dimensional drawing and photo in Phoenix Contact's data sheet for 1770885 (`tools/ptsm_model.py`), 5.5 × 10 × 5 mm. It is not Phoenix Contact's own CAD file. Openings and springs have no dimensions in the drawing and are measured from it.
+  - J8's footprint has KiCad's pads, except that the two front pads are 1.8 mm long instead of 3 mm, to keep 0.3 mm to the board edge. It has the outline from that drawing: KiCad's own outline is 7.2 mm wide, the real housing 5.5 mm.
+  - J4: simple body from the data sheet dimensions, footprint from Samtec's land pattern.
+  - SW1 shows KiCad's model of the OS102011, which has the same dimensions.
 - **How it was routed:** `tools/gen_pcb.py`: hand-placed parts, analog and USB pairs and capacitor-to-pin tracks first, then Freerouting 2.1 for the rest and `tools/close_open.py` for the connections it leaves open. After that every track is made to leave its pad straight (`tools/pad_exits.py`), the supplies are widened, the ground is filled and the reference texts are moved to free places (`tools/silk_labels.py`). Running it again does not give this exact board.
 - **DRC:** 0 errors, 0 unconnected, schematic parity clean. The silkscreen warnings left are connector outlines at the board edge and over J4's locating holes.
+- `FtdiDebugger.kicad_pcb.bak-before-case`: the board with R10 corners, the holes at x 15 / 75, and J1, J7 and J8 not yet moved out for the case wall.
+- `FtdiDebugger.kicad_pcb.bak-before-updi`: the board with the UPDI header above the ISP header.
+- `FtdiDebugger.kicad_pcb.bak-before-la`: the board with the LA header 9 mm further down.
+- `*.bak-before-sw1`: schematic, board and project file with the JS202011 as SW1.
 - `FtdiDebugger.kicad_pcb.bak-before-outline`, `FtdiDebugger.kicad_pro.bak-before-outline`: the board (eleven TXU0101, square corners) and project file before 2026-12-08.
 - `FtdiDebugger.kicad_sch.bak-before-quad`, `FtdiDebugger.kicad_sym.bak-before-quad`: schematic and symbols with the eleven TXU0101.
 - `FtdiDebugger.kicad_pcb.bak-before-angled`: an older board with straight headers.
 - `FtdiDebugger.kicad_pro.bak-before-pcb`: the project file before the board's rules and net classes were merged in.
+
+## Case
+
+`Mechanical/FtdiDebugger_case.obj` is a SimpleCAD project with two printed parts, case and lid, lying side by side, and the assembly "FtdiDebugger" with the board in it. Closed it measures 106.6 × 92.6 × 18.1 mm; walls, floor and lid are 3 mm thick. Not printed yet.
+
+- **Assembly:** the board drops in from above onto four standoffs (4 × M3 × 6, screwed into 2.5 mm holes in the plastic). The lid is held by 4 × M3 × 12 countersunk screws in the corner posts, which stand in the corner cut-outs of the board.
+- **Lid:** openings for J2, J3, J4, J5 and JP3, and five 3.6 mm holes for the LEDs. The box headers J2 and J3 end 0.4 mm below the top of the lid.
+- **USB-C:** 13 × 7 mm opening for the body of the plug.
+- **ADC terminal:** the wall has a pocket around J8 and is 1.3 mm thick there, so the terminal is flush with the bottom of the pocket.
+- **Logic analyzer:** 14 × 3.9 mm opening for a 5-pin plug. The pin tips are 0.8 mm inside the outer face.
+- **Switches:** each lever stands in a pocket where the wall is 1 mm thick, so 2.7 mm of the lever can be reached.
+- **Printing:** no supports needed. Case with the floor on the bed, lid with its outside on the bed (the STL files are already turned that way).
+- **Files:** `case.stl` / `.step`, `lid.stl` / `.step`, `FtdiDebugger_board.step` (3D model of the board, exported from KiCad). `make_case.py` builds everything again from the dimensions at its top (Python 3.13 and SimpleCAD). An existing project file is renamed, not overwritten. After a change of the board, export the STEP file again first.
 
 ## Files
 
@@ -263,7 +285,8 @@ transport select swd
 - `tools/pad_exits.py`: straightens the pad exits after routing; `gen_pcb.py` runs it.
 - `tools/close_open.py`: routes what Freerouting leaves open, moving other tracks if needed; `gen_pcb.py` runs it.
 - `tools/silk_labels.py`: moves the reference texts to free places; `gen_pcb.py` runs it.
-- `FtdiDebugger.pretty`, `FtdiDebugger.3dshapes`, `fp-lib-table`: footprint of J4, 3D bodies of J4 and J8.
+- `FtdiDebugger.pretty`, `FtdiDebugger.3dshapes`, `fp-lib-table`: footprints and 3D bodies of J4 and J8.
+- `tools/ptsm_model.py`: builds the 3D body of J8 (needs cadquery).
 - `tools/gen_library.py`: writes `FtdiDebugger.kicad_sym` (TXU0101, TXU0104 / TXU0204 / TXU0304, TPS2553, ADS8661W and the VTG / +5VA power symbols).
 - `tools/gen_schematic.py`: writes the schematic. The core `tools/sch_core.py` and `tools/sexpr.py` are copied from PowerControl.
 - Running the generators overwrites the KiCad files, so edits made in KiCad are lost.
